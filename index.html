@@ -13,13 +13,37 @@
         }
 
         body {
-            background-color: #2d567c;
+            background-color: #2d567c; /* Warna cadangan saat video memuat */
             color: #ffffff;
             display: flex;
             flex-direction: column;
             align-items: center;
             min-height: 100vh;
             padding: 40px 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Video Background Fullscreen */
+        .bg-video {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            object-fit: cover;
+            z-index: -2;
+        }
+
+        /* Lapisan Gelap Tipis agar Teks Tetap Terbaca */
+        .bg-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: rgba(26, 56, 92, 0.65);
+            z-index: -1;
         }
 
         .logo-container {
@@ -158,7 +182,7 @@
             flex: 1;
             padding: 8px;
             border: 1px solid #d1d5db;
-            background-color: transparent;
+            background-color: rgba(26, 56, 92, 0.5);
             color: #ffffff;
             font-family: inherit;
             font-size: 0.8rem;
@@ -184,7 +208,7 @@
         .preview-container {
             width: 100%;
             min-height: 170px;
-            background-color: #1e3b56;
+            background-color: rgba(30, 59, 86, 0.85);
             border: 2px dashed #9ca3af;
             border-radius: 4px;
             display: flex;
@@ -236,6 +260,12 @@
     </style>
 </head>
 <body>
+
+    <!-- Background Video -->
+    <video class="bg-video" autoplay muted loop playsinline>
+        <source src="assets/bg-video.mp4" type="video/mp4">
+    </video>
+    <div class="bg-overlay"></div>
 
     <div class="logo-container">
         <img src="assets/logo.png" alt="Logo" class="logo-img"> RofWeb
@@ -493,7 +523,6 @@
             canvas.height = loadedImage.height;
             ctx.drawImage(loadedImage, 0, 0);
 
-            // Cetak teks watermark diagonal berulang di seluruh gambar
             const fontSize = Math.max(20, Math.floor(canvas.width / 20));
             ctx.font = `bold ${fontSize}px 'Segoe UI', Arial, sans-serif`;
             ctx.fillStyle = "rgba(255, 255, 255, 0.5)";
