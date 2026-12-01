@@ -125,7 +125,7 @@
             background-color: #d1d5db;
             color: #1f2937;
             border: none;
-            padding: 6px 16px;
+            padding: 8px 16px;
             border-radius: 12px;
             font-weight: bold;
             font-family: inherit;
@@ -138,7 +138,41 @@
             background-color: #ffffff;
         }
 
-        /* Styling Khusus Mode Watermark */
+        .btn-download {
+            background-color: #10b981;
+            color: #ffffff;
+        }
+
+        .btn-download:hover {
+            background-color: #059669;
+        }
+
+        /* Tab Switcher untuk Watermark Invisible */
+        .wm-tabs {
+            display: none;
+            width: 100%;
+            gap: 8px;
+        }
+
+        .wm-tab {
+            flex: 1;
+            padding: 8px;
+            border: 1px solid #d1d5db;
+            background-color: transparent;
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 0.8rem;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .wm-tab.active {
+            background-color: #ffffff;
+            color: #1a385c;
+        }
+
+        /* Panel Khusus Mode Watermark */
         .watermark-box {
             display: none;
             width: 100%;
@@ -149,14 +183,16 @@
 
         .preview-container {
             width: 100%;
-            min-height: 160px;
+            min-height: 170px;
             background-color: #1e3b56;
             border: 2px dashed #9ca3af;
             border-radius: 4px;
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 10px;
+            padding: 12px;
+            gap: 8px;
             overflow: hidden;
         }
 
@@ -173,6 +209,13 @@
             text-align: center;
         }
 
+        .status-badge {
+            display: none;
+            font-size: 0.8rem;
+            color: #a7f3d0;
+            text-align: center;
+        }
+
         .extracted-box {
             display: none;
             width: 100%;
@@ -181,7 +224,8 @@
             padding: 12px;
             border-radius: 4px;
             font-size: 0.9rem;
-            word-break: break-all;
+            line-height: 1.5;
+            word-break: break-word;
         }
 
         @media (max-width: 700px) {
@@ -212,10 +256,10 @@
                 <option value="transposisi">Metode: Transposisi Vertikal</option>
                 <option value="vigenere">Metode: Vigenère (Polyalfabetik)</option>
                 <option value="wm_visible">Metode: Watermark Visible (Gambar)</option>
-                <option value="wm_invisible">Metode: Watermark Invisible / LSB (Gambar)</option>
+                <option value="wm_invisible">Metode: Watermark Invisible (Gambar)</option>
             </select>
 
-            <!-- PANEL MODE TEKS (Kriptografi Klasik) -->
+            <!-- PANEL MODE TEKS -->
             <div id="textModeContainer" style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 15px;">
                 <div id="shiftBox" class="shift-box">
                     <input type="text" id="shiftValue" class="input-shift" value="6" placeholder="Kunci (k)">
@@ -231,23 +275,31 @@
                 <textarea id="outputText" placeholder="Hasil ..." readonly></textarea>
             </div>
 
-            <!-- PANEL MODE GAMBAR (Watermarking) -->
+            <!-- PANEL MODE GAMBAR (WATERMARK) -->
             <div id="watermarkModeContainer" class="watermark-box">
-                <input type="file" id="imageInput" class="input-file" accept="image/png, image/jpeg, image/webp">
-                
-                <input type="text" id="wmText" class="input-shift" value="© RofWeb Official" placeholder="Teks Watermark...">
-
-                <div class="button-group">
-                    <button class="btn-action" id="btnProsesWm">SISIPKAN WATERMARK</button>
-                    <button class="btn-action" id="btnTukarWm" title="Ganti Mode Sisip / Ekstrak">⇄</button>
-                    <button class="btn-action" id="btnDownloadWm" style="display: none;">UNDUH PNG</button>
+                <!-- Tab Khusus Invisible Watermark -->
+                <div id="wmInvisibleTabs" class="wm-tabs">
+                    <button type="button" class="wm-tab active" id="tabEmbed">1. Sisipkan Watermark</button>
+                    <button type="button" class="wm-tab" id="tabExtract">2. Baca Isi Watermark</button>
                 </div>
 
+                <input type="file" id="imageInput" class="input-file" accept="image/png, image/jpeg, image/webp">
+                
+                <input type="text" id="wmText" class="input-shift" placeholder="Masukkan teks watermark...">
+
+                <div class="button-group">
+                    <button class="btn-action" id="btnProsesWm">BUAT WATERMARK VISIBLE</button>
+                    <button class="btn-action btn-download" id="btnDownloadWm" style="display: none;">DOWNLOAD GAMBAR (PNG)</button>
+                </div>
+
+                <!-- Kotak Hasil Pembacaan Watermark Invisible -->
                 <div id="extractedResult" class="extracted-box"></div>
 
+                <!-- Pratinjau Gambar -->
                 <div class="preview-container">
-                    <span id="previewPlaceholder">Pilih gambar terlebih dahulu...</span>
+                    <span id="previewPlaceholder">1. Pilih gambar &rarr; 2. Masukkan teks &rarr; 3. Klik proses</span>
                     <canvas id="previewCanvas"></canvas>
+                    <span id="statusBadge" class="status-badge"></span>
                 </div>
             </div>
         </div>
@@ -257,6 +309,7 @@
         let isEncryptMode = true;
         let isWmEmbedMode = true;
         let loadedImage = null;
+        let currentDownloadName = 'rofweb-watermark.png';
 
         const descriptions = {
             rot13: "<b>ROT13</b> (dari Bahasa Inggris rotate by 13, putar dengan 13 langkah), adalah algoritme enkripsi sederhana yang menggunakan sandi abjad-tunggal dengan pergeseran k=13 (huruf A diganti dengan N, huruf B diganti dengan O, dan seterusnya). Enkripsi ini merupakan penggunaan dari sandi Caesar dengan geseran 13.",
@@ -264,44 +317,30 @@
             caesar: "<b>Sandi Caesar</b> adalah algoritme enkripsi substitusi klasik di mana setiap huruf pada teks asli digantikan oleh huruf lain yang memiliki selisih posisi tertentu (geseran k) dalam alfabet.",
             transposisi: "<b>Transposisi Vertikal / Diagonal</b> adalah teknik kriptografi di mana posisi karakter diubah dengan cara menyusun teks ke dalam matriks berdasarkan jumlah kolom/kunci (k), kemudian membaca hasilnya secara vertikal (kolom demi kolom).",
             vigenere: "<b>Sandi Vigenère</b> adalah metode substitusi polialfabetik yang menggunakan kata kunci berbentuk teks. Setiap huruf teks asli digeser sejauh nilai huruf kata kunci yang bersesuaian, sehingga huruf yang sama bisa berubah menjadi huruf berbeda.",
-            wm_visible: "<b>Watermark Visible</b> adalah teknik penyematan identitas (teks/logo) secara transparan langsung di permukaan gambar. Tujuannya untuk mencegah pencurian visual langsung dan menunjukkan klaim kepemilikan secara jelas.",
-            wm_invisible: "<b>Watermark Invisible (LSB Steganography)</b> menyisipkan teks rahasia ke dalam <i>Least Significant Bit</i> (bit terakhir) pada nilai warna piksel gambar. Mata manusia tidak dapat melihat perbedaannya, namun pesan dapat diekstrak kembali menggunakan dekoder (klik tombol <b>⇄</b> untuk mode Ekstrak)."
+            wm_visible: "<b>Watermark Visible</b>: Unggah gambar dan masukkan teks yang ingin dijadikan watermark. Sistem akan mencetak teks watermark tersebut secara transparan di atas gambar sehingga terlihat jelas oleh mata, lalu siap untuk di-download.",
+            wm_invisible: "<b>Watermark Invisible (LSB Steganography)</b>: Menyisipkan teks rahasia ke dalam bit warna piksel gambar secara tidak terlihat.<br><br>• <b>Sisipkan Watermark:</b> Hasilkan gambar ber-watermark tersembunyi lalu download dalam format PNG.<br>• <b>Baca Isi Watermark:</b> Unggah kembali gambar PNG ber-watermark untuk membaca teks rahasia di dalamnya."
         };
 
         // --- FUNGSI KRIPTOGRAFI TEKS ---
         function rot13Char(char) {
-            if (char >= 'A' && char <= 'Z') {
-                return String.fromCharCode(((char.charCodeAt(0) - 65 + 13) % 26) + 65);
-            }
-            if (char >= 'a' && char <= 'z') {
-                return String.fromCharCode(((char.charCodeAt(0) - 97 + 13) % 26) + 97);
-            }
+            if (char >= 'A' && char <= 'Z') return String.fromCharCode(((char.charCodeAt(0) - 65 + 13) % 26) + 65);
+            if (char >= 'a' && char <= 'z') return String.fromCharCode(((char.charCodeAt(0) - 97 + 13) % 26) + 97);
             return char;
         }
 
         function atbashChar(char) {
-            if (char >= 'A' && char <= 'Z') {
-                return String.fromCharCode(155 - char.charCodeAt(0));
-            }
-            if (char >= 'a' && char <= 'z') {
-                return String.fromCharCode(219 - char.charCodeAt(0));
-            }
+            if (char >= 'A' && char <= 'Z') return String.fromCharCode(155 - char.charCodeAt(0));
+            if (char >= 'a' && char <= 'z') return String.fromCharCode(219 - char.charCodeAt(0));
             return char;
         }
 
         function caesarChar(char, shift, isDecrypt) {
             let k = parseInt(shift) || 0;
             k = ((k % 26) + 26) % 26;
-            if (isDecrypt) {
-                k = (26 - k) % 26;
-            }
+            if (isDecrypt) k = (26 - k) % 26;
 
-            if (char >= 'A' && char <= 'Z') {
-                return String.fromCharCode(((char.charCodeAt(0) - 65 + k) % 26) + 65);
-            }
-            if (char >= 'a' && char <= 'z') {
-                return String.fromCharCode(((char.charCodeAt(0) - 97 + k) % 26) + 97);
-            }
+            if (char >= 'A' && char <= 'Z') return String.fromCharCode(((char.charCodeAt(0) - 65 + k) % 26) + 65);
+            if (char >= 'a' && char <= 'z') return String.fromCharCode(((char.charCodeAt(0) - 97 + k) % 26) + 97);
             return char;
         }
 
@@ -337,7 +376,6 @@
         function transposisiEncrypt(text, key) {
             let k = parseInt(key) || 1;
             if (k < 1) k = 1;
-
             let cleanText = text.replace(/\s+/g, '');
             if (!cleanText) return '';
 
@@ -347,9 +385,7 @@
             for (let col = 0; col < k; col++) {
                 for (let row = 0; row < numRows; row++) {
                     let index = row * k + col;
-                    if (index < cleanText.length) {
-                        result += cleanText[index];
-                    }
+                    if (index < cleanText.length) result += cleanText[index];
                 }
             }
             return result;
@@ -358,32 +394,26 @@
         function transposisiDecrypt(text, key) {
             let k = parseInt(key) || 1;
             if (k < 1) k = 1;
-
             let cleanText = text.replace(/\s+/g, '');
             if (!cleanText) return '';
 
             let len = cleanText.length;
             let numRows = Math.ceil(len / k);
             let fullCols = len % k;
-
             let grid = Array.from({ length: numRows }, () => Array(k).fill(''));
 
             let charIdx = 0;
             for (let col = 0; col < k; col++) {
                 let rowsInCol = (fullCols === 0 || col < fullCols) ? numRows : numRows - 1;
                 for (let row = 0; row < rowsInCol; row++) {
-                    if (charIdx < len) {
-                        grid[row][col] = cleanText[charIdx++];
-                    }
+                    if (charIdx < len) grid[row][col] = cleanText[charIdx++];
                 }
             }
 
             let result = '';
             for (let row = 0; row < numRows; row++) {
                 for (let col = 0; col < k; col++) {
-                    if (grid[row][col]) {
-                        result += grid[row][col];
-                    }
+                    if (grid[row][col]) result += grid[row][col];
                 }
             }
             return result;
@@ -391,7 +421,6 @@
 
         function transformText(text, algo, shift, isDecrypt) {
             if (!text) return '';
-
             if (algo === 'vigenere') return runVigenere(text, shift, isDecrypt);
             if (algo === 'transposisi') return isDecrypt ? transposisiDecrypt(text, shift) : transposisiEncrypt(text, shift);
 
@@ -415,7 +444,7 @@
             document.getElementById('outputText').value = teksHasil;
         }
 
-        // --- FUNGSI WATERMARKING (VISIBLE & INVISIBLE LSB) ---
+        // --- FUNGSI WATERMARKING (VISIBLE & INVISIBLE) ---
         document.getElementById('imageInput').addEventListener('change', function(e) {
             const file = e.target.files[0];
             if (!file) return;
@@ -435,18 +464,28 @@
                     document.getElementById('previewPlaceholder').style.display = 'none';
                     document.getElementById('extractedResult').style.display = 'none';
                     document.getElementById('btnDownloadWm').style.display = 'none';
+                    
+                    const badge = document.getElementById('statusBadge');
+                    badge.style.display = 'block';
+                    badge.innerText = `Gambar dimuat (${img.width} x ${img.height} px)`;
                 };
                 img.src = event.target.result;
             };
             reader.readAsDataURL(file);
         });
 
-        function applyVisibleWatermark() {
+        // 1. Generate Watermark Visible
+        function generateVisibleWatermark() {
             if (!loadedImage) {
-                alert("Silakan pilih file gambar terlebih dahulu!");
+                alert("Silakan pilih gambar terlebih dahulu!");
                 return;
             }
-            const text = document.getElementById('wmText').value || "© RofWeb";
+            const text = document.getElementById('wmText').value.trim();
+            if (!text) {
+                alert("Silakan masukkan teks yang akan menjadi watermark!");
+                return;
+            }
+
             const canvas = document.getElementById('previewCanvas');
             const ctx = canvas.getContext('2d');
 
@@ -454,18 +493,18 @@
             canvas.height = loadedImage.height;
             ctx.drawImage(loadedImage, 0, 0);
 
-            // Pengaturan teks watermark diagonal berulang
-            const fontSize = Math.max(18, Math.floor(canvas.width / 22));
-            ctx.font = `bold ${fontSize}px 'Segoe UI', sans-serif`;
-            ctx.fillStyle = "rgba(255, 255, 255, 0.45)";
-            ctx.strokeStyle = "rgba(0, 0, 0, 0.35)";
-            ctx.lineWidth = Math.max(1, fontSize / 16);
+            // Cetak teks watermark diagonal berulang di seluruh gambar
+            const fontSize = Math.max(20, Math.floor(canvas.width / 20));
+            ctx.font = `bold ${fontSize}px 'Segoe UI', Arial, sans-serif`;
+            ctx.fillStyle = "rgba(255, 255, 255, 0.5)";
+            ctx.strokeStyle = "rgba(0, 0, 0, 0.4)";
+            ctx.lineWidth = Math.max(1, fontSize / 15);
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
 
             ctx.save();
             ctx.translate(canvas.width / 2, canvas.height / 2);
-            ctx.rotate(-Math.PI / 6); // Miring -30 derajat
+            ctx.rotate(-Math.PI / 6);
 
             const stepX = ctx.measureText(text).width + fontSize * 2.5;
             const stepY = fontSize * 3.5;
@@ -479,18 +518,23 @@
             }
             ctx.restore();
 
+            currentDownloadName = 'rofweb-visible-watermark.png';
             document.getElementById('btnDownloadWm').style.display = 'inline-block';
-            document.getElementById('extractedResult').style.display = 'none';
+            
+            const badge = document.getElementById('statusBadge');
+            badge.style.display = 'block';
+            badge.innerText = "Watermark Visible berhasil dibuat! Silakan download.";
         }
 
-        function embedInvisibleWatermark() {
+        // 2. Sisipkan Watermark Invisible (LSB)
+        function generateInvisibleWatermark() {
             if (!loadedImage) {
-                alert("Silakan pilih file gambar terlebih dahulu!");
+                alert("Silakan pilih gambar terlebih dahulu!");
                 return;
             }
             const secretText = document.getElementById('wmText').value;
             if (!secretText) {
-                alert("Masukkan teks pesan rahasia yang ingin disisipkan!");
+                alert("Masukkan teks watermark yang ingin disisipkan!");
                 return;
             }
 
@@ -503,13 +547,12 @@
             const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
             const data = imgData.data;
 
-            // Format payload: "ROF:" + panjang (16-bit) + UTF-8 bytes
             const encoder = new TextEncoder();
             const msgBytes = encoder.encode(secretText);
             const headerBytes = encoder.encode("ROF:");
 
             if (msgBytes.length > 65535) {
-                alert("Teks terlalu panjang!");
+                alert("Teks watermark terlalu panjang!");
                 return;
             }
 
@@ -520,37 +563,39 @@
             totalBytes.set(msgBytes, 6);
 
             const totalBits = totalBytes.length * 8;
-            const maxCapacityBits = (data.length / 4) * 3; // 3 channel RGB per piksel
+            const maxCapacityBits = (data.length / 4) * 3;
 
             if (totalBits > maxCapacityBits) {
-                alert("Ukuran gambar terlalu kecil untuk menampung pesan ini!");
+                alert("Resolusi gambar terlalu kecil untuk menampung teks ini!");
                 return;
             }
 
             let bitIdx = 0;
             for (let i = 0; i < data.length && bitIdx < totalBits; i++) {
-                if ((i + 1) % 4 === 0) continue; // Lewati channel Alpha (transparansi)
+                if ((i + 1) % 4 === 0) continue; // Lewati channel Alpha
 
                 const bytePos = Math.floor(bitIdx / 8);
                 const bitPos = 7 - (bitIdx % 8);
                 const bit = (totalBytes[bytePos] >> bitPos) & 1;
 
-                // Sisipkan ke bit paling akhir (LSB)
                 data[i] = (data[i] & 0xFE) | bit;
                 bitIdx++;
             }
 
             ctx.putImageData(imgData, 0, 0);
+
+            currentDownloadName = 'rofweb-invisible-watermark.png';
             document.getElementById('btnDownloadWm').style.display = 'inline-block';
 
-            const resBox = document.getElementById('extractedResult');
-            resBox.style.display = 'block';
-            resBox.innerHTML = `<b>Sukses!</b> Pesan rahasia berhasil disisipkan secara tidak terlihat. Klik <b>UNDUH PNG</b> untuk menyimpan gambar.`;
+            const badge = document.getElementById('statusBadge');
+            badge.style.display = 'block';
+            badge.innerText = "Watermark Invisible berhasil disisipkan! Klik Download (PNG).";
         }
 
-        function extractInvisibleWatermark() {
+        // 3. Ekstrak / Baca Watermark Invisible
+        function readInvisibleWatermark() {
             if (!loadedImage) {
-                alert("Silakan unggah gambar PNG yang mengandung watermark!");
+                alert("Silakan unggah gambar PNG yang mengandung watermark invisible!");
                 return;
             }
 
@@ -563,7 +608,6 @@
             const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
             const data = imgData.data;
 
-            // Ekstrak bit dari piksel
             const bits = [];
             for (let i = 0; i < data.length; i++) {
                 if ((i + 1) % 4 === 0) continue;
@@ -574,4 +618,157 @@
                 const arr = new Uint8Array(count);
                 for (let b = 0; b < count; b++) {
                     let val = 0;
-                    for (let bit = 0; bit < 8;
+                    for (let bit = 0; bit < 8; bit++) {
+                        const idx = (startByte + b) * 8 + bit;
+                        if (idx < bits.length) {
+                            val = (val << 1) | bits[idx];
+                        }
+                    }
+                    arr[b] = val;
+                }
+                return arr;
+            }
+
+            const decoder = new TextDecoder();
+            const magic = decoder.decode(readBytes(0, 4));
+            const resBox = document.getElementById('extractedResult');
+            resBox.style.display = 'block';
+
+            if (magic !== "ROF:") {
+                resBox.innerHTML = `<b>[!] Watermark Tidak Ditemukan:</b> Gambar ini tidak mengandung watermark invisible RofWeb (atau file telah terkompresi ulang menjadi JPG).`;
+                return;
+            }
+
+            const lenBytes = readBytes(4, 2);
+            const msgLen = (lenBytes[0] << 8) | lenBytes[1];
+            const msgBytes = readBytes(6, msgLen);
+            const decodedMsg = decoder.decode(msgBytes);
+
+            resBox.innerHTML = `<b>Isi Watermark Terbaca:</b><br><span style="color:#065f46; font-weight:bold;">${decodedMsg}</span>`;
+        }
+
+        // Handler Tombol Proses Watermark
+        document.getElementById('btnProsesWm').addEventListener('click', function() {
+            const algo = document.getElementById('algoSelect').value;
+            if (algo === 'wm_visible') {
+                generateVisibleWatermark();
+            } else if (algo === 'wm_invisible') {
+                if (isWmEmbedMode) {
+                    generateInvisibleWatermark();
+                } else {
+                    readInvisibleWatermark();
+                }
+            }
+        });
+
+        // Handler Tab Invisible Watermark (Sisipkan vs Baca)
+        document.getElementById('tabEmbed').addEventListener('click', function() {
+            isWmEmbedMode = true;
+            this.classList.add('active');
+            document.getElementById('tabExtract').classList.remove('active');
+            document.getElementById('wmText').style.display = 'block';
+            document.getElementById('btnProsesWm').innerText = 'SISIPKAN & GENERATE GAMBAR';
+            document.getElementById('extractedResult').style.display = 'none';
+            document.getElementById('previewPlaceholder').innerText = '1. Pilih gambar -> 2. Isi teks -> 3. Sisipkan & Download';
+        });
+
+        document.getElementById('tabExtract').addEventListener('click', function() {
+            isWmEmbedMode = false;
+            this.classList.add('active');
+            document.getElementById('tabEmbed').classList.remove('active');
+            document.getElementById('wmText').style.display = 'none';
+            document.getElementById('btnProsesWm').innerText = 'BACA ISI WATERMARK';
+            document.getElementById('btnDownloadWm').style.display = 'none';
+            document.getElementById('extractedResult').style.display = 'none';
+            document.getElementById('previewPlaceholder').innerText = '1. Unggah gambar PNG ber-watermark -> 2. Klik Baca Isi Watermark';
+        });
+
+        // Handler Download Gambar
+        document.getElementById('btnDownloadWm').addEventListener('click', function() {
+            const canvas = document.getElementById('previewCanvas');
+            const link = document.createElement('a');
+            link.download = currentDownloadName;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        });
+
+        // --- EVENT LISTENER PEMILIHAN METODE ---
+        document.getElementById('algoSelect').addEventListener('change', function() {
+            const selectedAlgo = this.value;
+            document.getElementById('algoDesc').innerHTML = descriptions[selectedAlgo];
+
+            const textContainer = document.getElementById('textModeContainer');
+            const wmContainer = document.getElementById('watermarkModeContainer');
+
+            if (selectedAlgo.startsWith('wm_')) {
+                textContainer.style.display = 'none';
+                wmContainer.style.display = 'flex';
+                document.getElementById('extractedResult').style.display = 'none';
+                document.getElementById('btnDownloadWm').style.display = 'none';
+
+                if (selectedAlgo === 'wm_visible') {
+                    isWmEmbedMode = true;
+                    document.getElementById('wmInvisibleTabs').style.display = 'none';
+                    document.getElementById('wmText').style.display = 'block';
+                    document.getElementById('wmText').placeholder = 'Masukkan teks watermark visible...';
+                    document.getElementById('btnProsesWm').innerText = 'BUAT WATERMARK VISIBLE';
+                    document.getElementById('previewPlaceholder').innerText = '1. Pilih gambar -> 2. Isi teks -> 3. Buat Watermark & Download';
+                } else {
+                    document.getElementById('wmInvisibleTabs').style.display = 'flex';
+                    document.getElementById('tabEmbed').click();
+                }
+            } else {
+                textContainer.style.display = 'flex';
+                wmContainer.style.display = 'none';
+
+                const shiftBox = document.getElementById('shiftBox');
+                const shiftInput = document.getElementById('shiftValue');
+
+                if (selectedAlgo === 'vigenere') {
+                    shiftBox.style.display = 'block';
+                    shiftInput.placeholder = 'Kata Kunci Teks (misal: SUKSES)';
+                    if (!isNaN(shiftInput.value)) shiftInput.value = 'SUKSES';
+                } else if (selectedAlgo === 'caesar') {
+                    shiftBox.style.display = 'block';
+                    shiftInput.placeholder = 'Jumlah Geseran Caesar (k)';
+                    if (isNaN(shiftInput.value)) shiftInput.value = '6';
+                } else if (selectedAlgo === 'transposisi') {
+                    shiftBox.style.display = 'block';
+                    shiftInput.placeholder = 'Jumlah Kolom/Kunci (k)';
+                    if (isNaN(shiftInput.value)) shiftInput.value = '4';
+                } else {
+                    shiftBox.style.display = 'none';
+                }
+
+                prosesProspek();
+            }
+        });
+
+        document.getElementById('inputText').addEventListener('input', prosesProspek);
+        document.getElementById('shiftValue').addEventListener('input', prosesProspek);
+        document.getElementById('btnProses').addEventListener('click', prosesProspek);
+
+        document.getElementById('btnTukar').addEventListener('click', function() {
+            isEncryptMode = !isEncryptMode;
+            
+            let btnProses = document.getElementById('btnProses');
+            let inputArea = document.getElementById('inputText');
+            let outputArea = document.getElementById('outputText');
+
+            let tempValue = inputArea.value;
+            inputArea.value = outputArea.value;
+            outputArea.value = tempValue;
+
+            if (isEncryptMode) {
+                btnProses.innerText = "ENKRIPSI";
+                inputArea.placeholder = "Masukkan teks asli ...";
+            } else {
+                btnProses.innerText = "DEKRIPSI";
+                inputArea.placeholder = "Masukkan teks terenkripsi ...";
+            }
+
+            prosesProspek();
+        });
+    </script>
+</body>
+</html>
