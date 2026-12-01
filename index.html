@@ -13,7 +13,12 @@
         }
 
         body {
-            background-color: #2d567c; /* Warna cadangan saat video memuat */
+            background-color: #2d567c; /* Warna cadangan saat gambar memuat */
+            background-image: url('assets/bg-image.jpg'); /* Ganti sesuai nama file gambar kamu */
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
             color: #ffffff;
             display: flex;
             flex-direction: column;
@@ -22,17 +27,6 @@
             padding: 40px 20px;
             position: relative;
             overflow-x: hidden;
-        }
-
-        /* Video Background Fullscreen */
-        .bg-video {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            object-fit: cover;
-            z-index: -2;
         }
 
         /* Lapisan Gelap Tipis agar Teks Tetap Terbaca */
@@ -261,10 +255,7 @@
 </head>
 <body>
 
-    <!-- Background Video -->
-    <video class="bg-video" autoplay muted loop playsinline>
-        <source src="assets/bg-video.mp4" type="video/mp4">
-    </video>
+    <!-- Lapisan Gelap Tipis agar Teks Tetap Terbaca -->
     <div class="bg-overlay"></div>
 
     <div class="logo-container">
