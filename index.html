@@ -75,7 +75,7 @@
             gap: 15px;
         }
 
-        .select-algo, .input-shift {
+        .select-algo, .input-shift, .input-file {
             width: 100%;
             background-color: #d1d5db;
             color: #1f2937;
@@ -88,7 +88,7 @@
             outline: none;
         }
 
-        .select-algo:focus, .input-shift:focus {
+        .select-algo:focus, .input-shift:focus, .input-file:focus {
             outline: 2px solid #ffffff;
         }
 
@@ -117,6 +117,8 @@
         .button-group {
             display: flex;
             gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
         }
 
         .btn-action {
@@ -134,6 +136,58 @@
 
         .btn-action:hover {
             background-color: #ffffff;
+        }
+
+        /* Styling Khusus Mode Watermark */
+        .watermark-box {
+            display: none;
+            width: 100%;
+            flex-direction: column;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .preview-container {
+            width: 100%;
+            min-height: 160px;
+            background-color: #1e3b56;
+            border: 2px dashed #9ca3af;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            overflow: hidden;
+        }
+
+        #previewCanvas {
+            max-width: 100%;
+            max-height: 240px;
+            display: none;
+            border-radius: 4px;
+        }
+
+        #previewPlaceholder {
+            color: #d1d5db;
+            font-size: 0.85rem;
+            text-align: center;
+        }
+
+        .extracted-box {
+            display: none;
+            width: 100%;
+            background-color: #d1d5db;
+            color: #111111;
+            padding: 12px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            word-break: break-all;
+        }
+
+        @media (max-width: 700px) {
+            .container {
+                flex-direction: column;
+            }
         }
     </style>
 </head>
@@ -157,34 +211,64 @@
                 <option value="caesar">Metode: Caesar</option>
                 <option value="transposisi">Metode: Transposisi Vertikal</option>
                 <option value="vigenere">Metode: Vigenère (Polyalfabetik)</option>
+                <option value="wm_visible">Metode: Watermark Visible (Gambar)</option>
+                <option value="wm_invisible">Metode: Watermark Invisible / LSB (Gambar)</option>
             </select>
 
-            <div id="shiftBox" class="shift-box">
-                <input type="text" id="shiftValue" class="input-shift" value="6" placeholder="Kunci (k)">
+            <!-- PANEL MODE TEKS (Kriptografi Klasik) -->
+            <div id="textModeContainer" style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 15px;">
+                <div id="shiftBox" class="shift-box">
+                    <input type="text" id="shiftValue" class="input-shift" value="6" placeholder="Kunci (k)">
+                </div>
+
+                <textarea id="inputText" placeholder="Masukkan teks asli ..."></textarea>
+                
+                <div class="button-group">
+                    <button class="btn-action" id="btnProses">ENKRIPSI</button>
+                    <button class="btn-action" id="btnTukar">⇄</button>
+                </div>
+
+                <textarea id="outputText" placeholder="Hasil ..." readonly></textarea>
             </div>
 
-            <textarea id="inputText" placeholder="Masukkan teks asli ..."></textarea>
-            
-            <div class="button-group">
-                <button class="btn-action" id="btnProses">ENKRIPSI</button>
-                <button class="btn-action" id="btnTukar">⇄</button>
-            </div>
+            <!-- PANEL MODE GAMBAR (Watermarking) -->
+            <div id="watermarkModeContainer" class="watermark-box">
+                <input type="file" id="imageInput" class="input-file" accept="image/png, image/jpeg, image/webp">
+                
+                <input type="text" id="wmText" class="input-shift" value="© RofWeb Official" placeholder="Teks Watermark...">
 
-            <textarea id="outputText" placeholder="Hasil ..." readonly></textarea>
+                <div class="button-group">
+                    <button class="btn-action" id="btnProsesWm">SISIPKAN WATERMARK</button>
+                    <button class="btn-action" id="btnTukarWm" title="Ganti Mode Sisip / Ekstrak">⇄</button>
+                    <button class="btn-action" id="btnDownloadWm" style="display: none;">UNDUH PNG</button>
+                </div>
+
+                <div id="extractedResult" class="extracted-box"></div>
+
+                <div class="preview-container">
+                    <span id="previewPlaceholder">Pilih gambar terlebih dahulu...</span>
+                    <canvas id="previewCanvas"></canvas>
+                </div>
+            </div>
         </div>
     </div>
 
     <script>
         let isEncryptMode = true;
+        let isWmEmbedMode = true;
+        let loadedImage = null;
 
         const descriptions = {
             rot13: "<b>ROT13</b> (dari Bahasa Inggris rotate by 13, putar dengan 13 langkah), adalah algoritme enkripsi sederhana yang menggunakan sandi abjad-tunggal dengan pergeseran k=13 (huruf A diganti dengan N, huruf B diganti dengan O, dan seterusnya). Enkripsi ini merupakan penggunaan dari sandi Caesar dengan geseran 13.",
             atbash: "<b>Atbash</b> adalah algoritme enkripsi substitusi monoalfabetik klasik di mana urutan abjad dibalik secara total (huruf A diganti Z, B diganti Y, dan seterusnya). Sama seperti ROT13, Atbash bersifat simetris sehingga fungsi enkripsi dan dekripsinya identik.",
             caesar: "<b>Sandi Caesar</b> adalah algoritme enkripsi substitusi klasik di mana setiap huruf pada teks asli digantikan oleh huruf lain yang memiliki selisih posisi tertentu (geseran k) dalam alfabet.",
             transposisi: "<b>Transposisi Vertikal / Diagonal</b> adalah teknik kriptografi di mana posisi karakter diubah dengan cara menyusun teks ke dalam matriks berdasarkan jumlah kolom/kunci (k), kemudian membaca hasilnya secara vertikal (kolom demi kolom).",
-            vigenere: "<b>Sandi Vigenère</b> adalah metode substitusi polialfabetik yang menggunakan kata kunci berbentuk teks. Setiap huruf teks asli digester sejauh nilai huruf kata kunci yang bersesuaian, sehingga huruf yang sama bisa berubah menjadi huruf berbeda."
+            vigenere: "<b>Sandi Vigenère</b> adalah metode substitusi polialfabetik yang menggunakan kata kunci berbentuk teks. Setiap huruf teks asli digeser sejauh nilai huruf kata kunci yang bersesuaian, sehingga huruf yang sama bisa berubah menjadi huruf berbeda.",
+            wm_visible: "<b>Watermark Visible</b> adalah teknik penyematan identitas (teks/logo) secara transparan langsung di permukaan gambar. Tujuannya untuk mencegah pencurian visual langsung dan menunjukkan klaim kepemilikan secara jelas.",
+            wm_invisible: "<b>Watermark Invisible (LSB Steganography)</b> menyisipkan teks rahasia ke dalam <i>Least Significant Bit</i> (bit terakhir) pada nilai warna piksel gambar. Mata manusia tidak dapat melihat perbedaannya, namun pesan dapat diekstrak kembali menggunakan dekoder (klik tombol <b>⇄</b> untuk mode Ekstrak)."
         };
 
+        // --- FUNGSI KRIPTOGRAFI TEKS ---
         function rot13Char(char) {
             if (char >= 'A' && char <= 'Z') {
                 return String.fromCharCode(((char.charCodeAt(0) - 65 + 13) % 26) + 65);
@@ -308,26 +392,14 @@
         function transformText(text, algo, shift, isDecrypt) {
             if (!text) return '';
 
-            // 1. Sandi Vigenere (Polialfabetik)
-            if (algo === 'vigenere') {
-                return runVigenere(text, shift, isDecrypt);
-            }
+            if (algo === 'vigenere') return runVigenere(text, shift, isDecrypt);
+            if (algo === 'transposisi') return isDecrypt ? transposisiDecrypt(text, shift) : transposisiEncrypt(text, shift);
 
-            // 2. Transposisi Vertikal
-            if (algo === 'transposisi') {
-                return isDecrypt ? transposisiDecrypt(text, shift) : transposisiEncrypt(text, shift);
-            }
-
-            // 3. Metode Tunggal (ROT13, Atbash, Caesar)
             let hasil = '';
             for (let i = 0; i < text.length; i++) {
-                if (algo === 'atbash') {
-                    hasil += atbashChar(text[i]);
-                } else if (algo === 'caesar') {
-                    hasil += caesarChar(text[i], shift, isDecrypt);
-                } else {
-                    hasil += rot13Char(text[i]);
-                }
+                if (algo === 'atbash') hasil += atbashChar(text[i]);
+                else if (algo === 'caesar') hasil += caesarChar(text[i], shift, isDecrypt);
+                else hasil += rot13Char(text[i]);
             }
             return hasil;
         }
@@ -335,63 +407,171 @@
         function prosesProspek() {
             let teksInput = document.getElementById('inputText').value;
             let selectedAlgo = document.getElementById('algoSelect').value;
+            if (selectedAlgo.startsWith('wm_')) return;
+
             let shiftVal = document.getElementById('shiftValue').value;
             let isDecrypt = !isEncryptMode;
             let teksHasil = transformText(teksInput, selectedAlgo, shiftVal, isDecrypt);
             document.getElementById('outputText').value = teksHasil;
         }
 
-        document.getElementById('algoSelect').addEventListener('change', function() {
-            const selectedAlgo = this.value;
-            document.getElementById('algoDesc').innerHTML = descriptions[selectedAlgo];
-            
-            const shiftBox = document.getElementById('shiftBox');
-            const shiftInput = document.getElementById('shiftValue');
+        // --- FUNGSI WATERMARKING (VISIBLE & INVISIBLE LSB) ---
+        document.getElementById('imageInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
 
-            if (selectedAlgo === 'vigenere') {
-                shiftBox.style.display = 'block';
-                shiftInput.placeholder = 'Kata Kunci Teks (misal: SUKSES)';
-                if (!isNaN(shiftInput.value)) shiftInput.value = 'SUKSES';
-            } else if (selectedAlgo === 'caesar') {
-                shiftBox.style.display = 'block';
-                shiftInput.placeholder = 'Jumlah Geseran Caesar (k)';
-                if (isNaN(shiftInput.value)) shiftInput.value = '6';
-            } else if (selectedAlgo === 'transposisi') {
-                shiftBox.style.display = 'block';
-                shiftInput.placeholder = 'Jumlah Kolom/Kunci (k)';
-                if (isNaN(shiftInput.value)) shiftInput.value = '4';
-            } else {
-                shiftBox.style.display = 'none';
-            }
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const img = new Image();
+                img.onload = function() {
+                    loadedImage = img;
+                    const canvas = document.getElementById('previewCanvas');
+                    const ctx = canvas.getContext('2d');
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    ctx.drawImage(img, 0, 0);
 
-            prosesProspek();
+                    canvas.style.display = 'block';
+                    document.getElementById('previewPlaceholder').style.display = 'none';
+                    document.getElementById('extractedResult').style.display = 'none';
+                    document.getElementById('btnDownloadWm').style.display = 'none';
+                };
+                img.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
         });
 
-        document.getElementById('inputText').addEventListener('input', prosesProspek);
-        document.getElementById('shiftValue').addEventListener('input', prosesProspek);
-        document.getElementById('btnProses').addEventListener('click', prosesProspek);
+        function applyVisibleWatermark() {
+            if (!loadedImage) {
+                alert("Silakan pilih file gambar terlebih dahulu!");
+                return;
+            }
+            const text = document.getElementById('wmText').value || "© RofWeb";
+            const canvas = document.getElementById('previewCanvas');
+            const ctx = canvas.getContext('2d');
 
-        document.getElementById('btnTukar').addEventListener('click', function() {
-            isEncryptMode = !isEncryptMode;
-            
-            let btnProses = document.getElementById('btnProses');
-            let inputArea = document.getElementById('inputText');
-            let outputArea = document.getElementById('outputText');
+            canvas.width = loadedImage.width;
+            canvas.height = loadedImage.height;
+            ctx.drawImage(loadedImage, 0, 0);
 
-            let tempValue = inputArea.value;
-            inputArea.value = outputArea.value;
-            outputArea.value = tempValue;
+            // Pengaturan teks watermark diagonal berulang
+            const fontSize = Math.max(18, Math.floor(canvas.width / 22));
+            ctx.font = `bold ${fontSize}px 'Segoe UI', sans-serif`;
+            ctx.fillStyle = "rgba(255, 255, 255, 0.45)";
+            ctx.strokeStyle = "rgba(0, 0, 0, 0.35)";
+            ctx.lineWidth = Math.max(1, fontSize / 16);
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
 
-            if (isEncryptMode) {
-                btnProses.innerText = "ENKRIPSI";
-                inputArea.placeholder = "Masukkan teks asli ...";
-            } else {
-                btnProses.innerText = "DEKRIPSI";
-                inputArea.placeholder = "Masukkan teks terenkripsi ...";
+            ctx.save();
+            ctx.translate(canvas.width / 2, canvas.height / 2);
+            ctx.rotate(-Math.PI / 6); // Miring -30 derajat
+
+            const stepX = ctx.measureText(text).width + fontSize * 2.5;
+            const stepY = fontSize * 3.5;
+            const diag = Math.sqrt(canvas.width ** 2 + canvas.height ** 2);
+
+            for (let y = -diag; y < diag; y += stepY) {
+                for (let x = -diag; x < diag; x += stepX) {
+                    ctx.strokeText(text, x, y);
+                    ctx.fillText(text, x, y);
+                }
+            }
+            ctx.restore();
+
+            document.getElementById('btnDownloadWm').style.display = 'inline-block';
+            document.getElementById('extractedResult').style.display = 'none';
+        }
+
+        function embedInvisibleWatermark() {
+            if (!loadedImage) {
+                alert("Silakan pilih file gambar terlebih dahulu!");
+                return;
+            }
+            const secretText = document.getElementById('wmText').value;
+            if (!secretText) {
+                alert("Masukkan teks pesan rahasia yang ingin disisipkan!");
+                return;
             }
 
-            prosesProspek();
-        });
-    </script>
-</body>
-</html>
+            const canvas = document.getElementById('previewCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = loadedImage.width;
+            canvas.height = loadedImage.height;
+            ctx.drawImage(loadedImage, 0, 0);
+
+            const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const data = imgData.data;
+
+            // Format payload: "ROF:" + panjang (16-bit) + UTF-8 bytes
+            const encoder = new TextEncoder();
+            const msgBytes = encoder.encode(secretText);
+            const headerBytes = encoder.encode("ROF:");
+
+            if (msgBytes.length > 65535) {
+                alert("Teks terlalu panjang!");
+                return;
+            }
+
+            const totalBytes = new Uint8Array(headerBytes.length + 2 + msgBytes.length);
+            totalBytes.set(headerBytes, 0);
+            totalBytes[4] = (msgBytes.length >> 8) & 0xFF;
+            totalBytes[5] = msgBytes.length & 0xFF;
+            totalBytes.set(msgBytes, 6);
+
+            const totalBits = totalBytes.length * 8;
+            const maxCapacityBits = (data.length / 4) * 3; // 3 channel RGB per piksel
+
+            if (totalBits > maxCapacityBits) {
+                alert("Ukuran gambar terlalu kecil untuk menampung pesan ini!");
+                return;
+            }
+
+            let bitIdx = 0;
+            for (let i = 0; i < data.length && bitIdx < totalBits; i++) {
+                if ((i + 1) % 4 === 0) continue; // Lewati channel Alpha (transparansi)
+
+                const bytePos = Math.floor(bitIdx / 8);
+                const bitPos = 7 - (bitIdx % 8);
+                const bit = (totalBytes[bytePos] >> bitPos) & 1;
+
+                // Sisipkan ke bit paling akhir (LSB)
+                data[i] = (data[i] & 0xFE) | bit;
+                bitIdx++;
+            }
+
+            ctx.putImageData(imgData, 0, 0);
+            document.getElementById('btnDownloadWm').style.display = 'inline-block';
+
+            const resBox = document.getElementById('extractedResult');
+            resBox.style.display = 'block';
+            resBox.innerHTML = `<b>Sukses!</b> Pesan rahasia berhasil disisipkan secara tidak terlihat. Klik <b>UNDUH PNG</b> untuk menyimpan gambar.`;
+        }
+
+        function extractInvisibleWatermark() {
+            if (!loadedImage) {
+                alert("Silakan unggah gambar PNG yang mengandung watermark!");
+                return;
+            }
+
+            const canvas = document.getElementById('previewCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = loadedImage.width;
+            canvas.height = loadedImage.height;
+            ctx.drawImage(loadedImage, 0, 0);
+
+            const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const data = imgData.data;
+
+            // Ekstrak bit dari piksel
+            const bits = [];
+            for (let i = 0; i < data.length; i++) {
+                if ((i + 1) % 4 === 0) continue;
+                bits.push(data[i] & 1);
+            }
+
+            function readBytes(startByte, count) {
+                const arr = new Uint8Array(count);
+                for (let b = 0; b < count; b++) {
+                    let val = 0;
+                    for (let bit = 0; bit < 8;
