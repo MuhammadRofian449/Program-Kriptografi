@@ -588,7 +588,6 @@
                 <!-- BAGIAN 2: STEGOTEXT (AKROSTIK & ZERO-WIDTH)-->
                 <!-- ========================================== -->
                 <div id="sectionStego" style="display: none; flex-direction: column; gap: 14px;">
-                    <!-- Pilihan Metode Stegotext -->
                     <div class="form-group">
                         <label for="stegoMethodSelect">Pilih Metode Stegotext</label>
                         <select id="stegoMethodSelect">
@@ -597,7 +596,6 @@
                         </select>
                     </div>
 
-                    <!-- Sub-tab Sisip vs Baca -->
                     <div class="sub-tabs">
                         <button type="button" class="sub-tab active" id="stegoTabEmbed">A. Sisipkan Pesan</button>
                         <button type="button" class="sub-tab" id="stegoTabExtract">B. Baca Pesan Tersembunyi</button>
@@ -612,7 +610,7 @@
                             <div class="row-2col">
                                 <div class="form-group">
                                     <label for="acrosticSecret">Pesan Rahasia (Kata / Kalimat)</label>
-                                    <input type="text" id="acrosticSecret" placeholder="Contoh: AMAN atau SIAP">
+                                    <input type="text" id="acrosticSecret" placeholder="Contoh: Kita kerjakan besok">
                                 </div>
 
                                 <div class="form-group">
@@ -633,10 +631,9 @@
 
                             <div class="form-group">
                                 <label for="acrosticOutput">Hasil Kalimat Stegotext (Dapat Diedit Manual)</label>
-                                <textarea id="acrosticOutput" style="min-height: 85px;" placeholder="Kalimat nyambung yang mengandung pola pesan rahasia akan muncul di sini..."></textarea>
+                                <textarea id="acrosticOutput" style="min-height: 90px;" placeholder="Kalimat nyambung tanpa koma yang mengandung pola pesan rahasia akan muncul di sini..."></textarea>
                             </div>
 
-                            <!-- Pratinjau Sorotan Huruf Pola -->
                             <div id="acrosticPreviewBox" class="acrostic-highlight-box"></div>
                         </div>
 
@@ -666,7 +663,6 @@
                     <!-- PANEL STEGOTEXT B: ZERO-WIDTH UNICODE  -->
                     <!-- ====================================== -->
                     <div id="zerowidthContainer" style="display: none; flex-direction: column; gap: 12px;">
-                        <!-- Mode Sisipkan Zero-Width -->
                         <div id="zwEmbedPanel" style="display: flex; flex-direction: column; gap: 12px;">
                             <div class="form-group">
                                 <label for="stegoCover">Teks Sampul (Kalimat Biasa yang Terlihat)</label>
@@ -689,7 +685,6 @@
                             </div>
                         </div>
 
-                        <!-- Mode Baca Zero-Width -->
                         <div id="zwExtractPanel" style="display: none; flex-direction: column; gap: 12px;">
                             <div class="form-group">
                                 <label for="stegoInputDecode">Tempel (Paste) Teks yang Dicurigai Mengandung Stegotext</label>
@@ -712,7 +707,6 @@
                         <button type="button" class="sub-tab" id="wmModeInvisible">Watermark Invisible (LSB)</button>
                     </div>
 
-                    <!-- Sub-tab khusus Invisible (Sisip vs Baca) -->
                     <div class="sub-tabs" id="wmInvisSubTabs" style="display: none;">
                         <button type="button" class="sub-tab active" id="wmInvisEmbedTab">A. Sisipkan ke Gambar</button>
                         <button type="button" class="sub-tab" id="wmInvisReadTab">B. Baca Isi Gambar</button>
@@ -728,7 +722,6 @@
                         <input type="text" id="wmText" value="© RofWeb Official" placeholder="Masukkan teks watermark...">
                     </div>
 
-                    <!-- KUSTOMISASI WATERMARK VISIBLE -->
                     <div id="visibleCustomControls" class="controls-grid">
                         <div class="form-group">
                             <label>Pola Tata Letak</label>
@@ -766,7 +759,6 @@
                         </div>
                     </div>
 
-                    <!-- ENKRIPSI BERLAPIS UNTUK WATERMARK INVISIBLE -->
                     <div id="invisibleCryptoControls" class="crypto-layer-box" style="display: none;">
                         <label style="color: var(--accent);" id="cryptoLayerTitle">
                             <span>Enkripsi Berlapis (Opsional — Keamanan Ganda)</span>
@@ -810,9 +802,9 @@
         // ==========================================
         let currentCategory = 'crypto';
         let isEncryptMode = true;
-        let currentStegoMethod = 'acrostic'; // 'acrostic' | 'zerowidth'
+        let currentStegoMethod = 'acrostic';
         let isStegoEmbedMode = true;
-        let currentWmType = 'visible'; // 'visible' | 'invisible'
+        let currentWmType = 'visible';
         let isWmInvisEmbed = true;
         let loadedImage = null;
         let currentDownloadName = 'rofweb-watermark.png';
@@ -851,8 +843,8 @@
             stego_acrostic: {
                 badge: "Steganografi Teks",
                 title: "Stegotext Akrostik (Pola Huruf ke-N)",
-                desc: "Menyembunyikan pesan rahasia di dalam kalimat wajar dan nyambung berdasarkan posisi huruf tertentu (huruf ke-1, ke-2, atau ke-3) dari setiap kata.",
-                tip: "<strong>Cara Kerja:</strong> Misal pesan <b>AMAN</b> dengan pola Huruf ke-1 menghasilkan: <i>\"<b>A</b>ku <b>m</b>elihat <b>a</b>nak <b>n</b>elayan.\"</i> Anda juga bisa mengedit kata secara manual sambil melihat pratinjau sorotan hurufnya."
+                desc: "Menyembunyikan pesan rahasia di dalam satu rangkaian kalimat wajar yang saling menyambung tanpa koma berdasarkan posisi huruf tertentu (huruf ke-1, ke-2, atau ke-3) dari setiap kata.",
+                tip: "<strong>Tips:</strong> Klik <b>↻ Variasi Lain</b> untuk mendapatkan rangkaian kalimat alternatif dengan struktur tata bahasa yang tetap padu."
             },
             stego_zerowidth: {
                 badge: "Steganografi Teks",
@@ -1102,12 +1094,13 @@
         });
 
         // ==========================================
-        // 2A. STEGOTEXT AKROSTIK (KALIMAT NYAMBUNG S-P-O-K)
+        // 2A. STEGOTEXT AKROSTIK (KALIMAT MENGALIR TANPA KOMA)
         // ==========================================
-        // Kamus kata Bahasa Indonesia dikelompokkan berdasarkan Peran Sintaksis (S, P, O, K)
-        // agar setiap rangkaian 4 kata membentuk kalimat SPOK yang logis & alami.
-        const lexicon = {
-            S: [ // Subjek (Pelaku)
+        // Rantai tata bahasa berkelanjutan:
+        // [S] -> [V] -> [N] -> [PREP] -> [LOC] -> [CONJ] -> [V] -> [N] -> [ADJ] -> [CONJ] -> [V] -> [N] -> [TIME] ...
+        const grammarLexicon = {
+            // Subjek (hanya dipakai di awal kalimat)
+            S: [
                 "aku", "anda", "ayah", "adik", "anak", "budi", "bapak", "bibi", "bayu",
                 "cici", "citra", "dia", "dani", "dina", "dokter", "eko", "erna", "fajar",
                 "fitri", "farhan", "guru", "galih", "gita", "hendra", "hani", "hasan",
@@ -1115,109 +1108,147 @@
                 "kawan", "linda", "lukman", "lia", "mereka", "maya", "murid", "nenek",
                 "nina", "novi", "omar", "olga", "paman", "putri", "putra", "petani",
                 "polisi", "queena", "rani", "reza", "rina", "rudi", "saya", "siti",
-                "siswa", "teman", "tari", "tono", "udin", "umar", "vina", "veronika",
-                "wawan", "wati", "warga", "xavier", "yudi", "yuni", "zaki", "zahra"
+                "siswa", "teman", "tari", "tono", "udin", "umar", "vina", "wawan",
+                "wati", "warga", "yudi", "yuni", "zaki", "zahra"
             ],
-            P: [ // Predikat (Kata Kerja Transitif/Aktif)
+            // Predikat / Kata Kerja Aktif
+            V: [
                 "ambil", "antar", "amati", "atur", "bawa", "baca", "beli", "buat", "buka",
                 "cari", "catat", "cuci", "coba", "dorong", "dukung", "dengar", "edit",
                 "eja", "foto", "fokus", "ganti", "gambar", "gunakan", "hapus", "hitung",
-                "antar", "ingat", "isi", "ikut", "jaga", "jual", "jemput", "kirim",
-                "ketik", "kunjungi", "lihat", "lapor", "latih", "lukis", "makan", "minum",
-                "masak", "membawa", "membeli", "melihat", "menulis", "mencari", "menjaga",
+                "ingat", "isi", "ikut", "jaga", "jual", "jemput", "kirim", "ketik",
+                "kunjungi", "lihat", "lapor", "latih", "lukis", "makan", "minum", "masak",
+                "membawa", "membeli", "melihat", "menulis", "mencari", "menjaga",
                 "mengirim", "menunggu", "membuat", "membaca", "menyiapkan", "menonton",
-                "naik", "nonton", "olah", "operasi", "pakai", "pantau", "periksa", "pilih",
-                "pesan", "rawat", "rapikan", "rekam", "simpan", "siapkan", "susun", "salin",
+                "merawat", "memilih", "memeriksa", "mengatur", "menyusun", "mengubah",
+                "naik", "nonton", "olah", "pakai", "pantau", "periksa", "pilih", "pesan",
+                "rawat", "rapikan", "rekam", "simpan", "siapkan", "susun", "salin",
                 "tulis", "terima", "tunggu", "tutup", "ubah", "urus", "uji", "verifikasi",
-                "validasi", "wisuda", "wawancara", "x-ray", "yakinkan", "ziarah"
+                "validasi", "wawancara", "yakinkan", "ziarah"
             ],
-            O: [ // Objek (Kata Benda)
+            // Objek / Kata Benda Umum
+            N: [
                 "air", "apel", "arsip", "alat", "buku", "barang", "berita", "berkas",
                 "bunga", "catatan", "cangkir", "data", "dokumen", "dompet", "energi",
                 "email", "foto", "file", "formulir", "gambar", "gelas", "gitar", "hadiah",
-                "halaman", "hp", "informasi", "ikan", "iklan", "jadwal", "jurnal", "jaket",
+                "halaman", "informasi", "ikan", "iklan", "jadwal", "jurnal", "jaket",
                 "kertas", "kopi", "kunci", "kursi", "kamera", "komputer", "laporan",
                 "lampu", "lukisan", "makanan", "meja", "mobil", "materi", "minuman",
                 "nasi", "naskah", "nomor", "obat", "objek", "paket", "pesan", "peta",
-                "pintu", "pakaian", "produk", "quran", "roti", "rencana", "ruangan",
-                "surat", "sepatu", "soal", "sepeda", "tas", "tiket", "tugas", "teks",
-                "uang", "undangan", "ujian", "video", "variasi", "warta", "wajah", "warna",
-                "xilofon", "yoghurt", "zakat"
+                "pintu", "pakaian", "produk", "roti", "rencana", "ruangan", "surat",
+                "sepatu", "soal", "sepeda", "tas", "tiket", "tugas", "teks", "uang",
+                "undangan", "ujian", "video", "variasi", "warta", "warna", "yoghurt", "zakat"
             ],
-            K: [ // Keterangan (Waktu / Tempat / Cara)
-                "awal", "aman", "aktif", "baru", "besok", "baik", "cepat", "cermat",
-                "dekat", "dini", "dahulu", "efisien", "enak", "fokus", "fisik", "gratis",
-                "giat", "hemat", "harian", "indah", "intens", "jauh", "jelas", "kini",
-                "kemarin", "kantor", "kelas", "lama", "lancar", "langsung", "luar",
-                "malam", "mandiri", "mudah", "nanti", "nyaman", "normal", "otomatis",
-                "online", "pagi", "petang", "pelan", "pasti", "rumah", "rapi", "rutin",
-                "ramai", "siang", "sore", "segera", "sekolah", "sendiri", "serius",
-                "tadi", "tepat", "tenang", "toko", "utama", "umum", "utuh", "valid",
-                "virtual", "wajar", "waktu", "wilayah", "xtra", "yakin", "zaman"
+            // Kata Sifat / Keterangan Pelengkap Objek (misal: "laporan baru", "berkas penting")
+            ADJ: [
+                "aman", "aktif", "asli", "baru", "baik", "bersih", "cepat", "cermat",
+                "dekat", "detail", "efisien", "ekstra", "fokus", "gratis", "handal",
+                "hemat", "indah", "intens", "jelas", "kuat", "kecil", "lama", "lancar",
+                "lengkap", "mudah", "murah", "nyaman", "normal", "otomatis", "online",
+                "penting", "pasti", "pelan", "rapi", "resmi", "rutin", "ramai", "segera",
+                "serius", "singkat", "tepat", "tenang", "terbaru", "utama", "umum",
+                "utuh", "valid", "virtual", "wajar", "yakin"
+            ],
+            // Kata Depan (Preposisi: di, ke, dari, pada, untuk, dengan, tentang, bersama)
+            PREP: [
+                "akan", "antara", "atas", "bagi", "bersama", "buat", "dalam", "dari",
+                "demi", "dengan", "di", "hingga", "ke", "kepada", "lewat", "melalui",
+                "menuju", "oleh", "pada", "sampai", "sejak", "selama", "seputar",
+                "tanpa", "tentang", "terhadap", "untuk"
+            ],
+            // Lokasi / Tujuan setelah Preposisi
+            LOC: [
+                "aula", "asrama", "area", "balai", "bank", "bandara", "bagian", "cabang",
+                "desa", "daerah", "divisi", "gedung", "gudang", "halaman", "hotel",
+                "instansi", "kantor", "kelas", "kampus", "kota", "kamar", "klinik",
+                "lapangan", "lembaga", "lokasi", "lantai", "meja", "masjid", "museum",
+                "negara", "orbit", "pasar", "pos", "pusat", "perpustakaan", "rumah",
+                "ruang", "ruangan", "sekolah", "stasiun", "studio", "sistem", "toko",
+                "taman", "tempat", "terminal", "unit", "universitas", "warung", "wilayah", "zona"
+            ],
+            // Kata Penghubung / Konjungsi (jembatan antar klausa tanpa koma)
+            CONJ: [
+                "agar", "atau", "bahwa", "bahkan", "bila", "dan", "hingga", "jika",
+                "kalau", "karena", "kemudian", "ketika", "lalu", "maupun", "namun",
+                "padahal", "saat", "sambil", "sebab", "sebelum", "sehingga", "serta",
+                "setelah", "supaya", "tatkala", "tetapi", "walau", "waktu", "yang"
+            ],
+            // Keterangan Waktu
+            TIME: [
+                "awal", "besok", "barusan", "dini", "dahulu", "esok", "fajar", "harian",
+                "kini", "kemarin", "kelak", "lusa", "lampau", "malam", "minggu", "nanti",
+                "pagi", "petang", "subuh", "siang", "sore", "sekarang", "semalam",
+                "sebentar", "tadi", "tahunan", "waktu", "zaman"
             ]
         };
 
-        // Helper mencari kata dalam kategori peran (S, P, O, K) yang huruf ke-pos (1-based) == targetChar
-        function findMatchingWord(role, targetChar, pos1Based, usedWords) {
+        // Pola alur tata bahasa berkelanjutan agar kalimat mengalir alami tanpa koma
+        const sentenceFlow = [
+            'S',    // 1. Subjek (misal: Budi)
+            'V',    // 2. Predikat (misal: membawa)
+            'N',    // 3. Objek (misal: berkas)
+            'ADJ',  // 4. Sifat Objek (misal: penting)
+            'PREP', // 5. Kata Depan (misal: ke)
+            'LOC',  // 6. Lokasi (misal: kantor)
+            'TIME', // 7. Waktu (misal: pagi)
+            'CONJ', // 8. Konjungsi penghubung klausa (misal: lalu)
+            'V',    // 9. Predikat lanjutan (misal: mengirim)
+            'N',    // 10. Objek lanjutan (misal: laporan)
+            'PREP', // 11. Kata Depan (misal: untuk)
+            'N',    // 12. Objek tujuan (misal: acara)
+            'CONJ', // 13. Konjungsi (misal: agar)
+            'N',    // 14. Subjek benda (misal: rencana)
+            'V',    // 15. Predikat (misal: berjalan)
+            'ADJ'   // 16. Keterangan cara (misal: lancar)
+        ];
+
+        function pickWordForRoleAndChar(preferredRole, targetChar, pos1Based, usedWords) {
             const ch = targetChar.toLowerCase();
             const idx = pos1Based - 1;
-            const pool = lexicon[role] || [];
 
-            // Filter kata di role yang sesuai
-            let matches = pool.filter(w => w.length > idx && w[idx] === ch);
+            // Urutan prioritas pencarian jika di role utama tidak ada huruf yang cocok pada posisi ke-N
+            const fallbackOrder = [preferredRole, 'ADJ', 'N', 'V', 'TIME', 'LOC', 'CONJ', 'PREP', 'S'];
 
-            // Jika di role utama kosong, cari di seluruh kamus agar tidak pernah gagal
-            if (matches.length === 0) {
-                const allWords = [...lexicon.S, ...lexicon.P, ...lexicon.O, ...lexicon.K];
-                matches = allWords.filter(w => w.length > idx && w[idx] === ch);
+            for (const role of fallbackOrder) {
+                const pool = grammarLexicon[role] || [];
+                const matches = pool.filter(w => w.length > idx && w[idx] === ch);
+                if (matches.length > 0) {
+                    const fresh = matches.filter(w => !usedWords.has(w));
+                    const candidates = fresh.length > 0 ? fresh : matches;
+                    const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+                    usedWords.add(chosen);
+                    return chosen;
+                }
             }
 
-            if (matches.length > 0) {
-                // Utamakan kata yang belum dipakai di kalimat yang sama
-                const fresh = matches.filter(w => !usedWords.has(w));
-                const candidates = fresh.length > 0 ? fresh : matches;
-                const chosen = candidates[Math.floor(Math.random() * candidates.length)];
-                usedWords.add(chosen);
-                return chosen;
-            }
-
-            // Fallback dinamis jika huruf sangat jarang (misal posisi ke-3 huruf 'q'/'x'/'z')
+            // Fallback pembentukan kata berimbuhan alami jika kombinasi sangat langka
             if (pos1Based === 1) return ch + "aya";
-            if (pos1Based === 2) return "a" + ch + "a";
+            if (pos1Based === 2) return "m" + ch + "na";
             return "ba" + ch + "a";
         }
 
         function generateConnectedAcrostic(secretMessage, pos1Based) {
-            // Pisahkan berdasarkan spasi untuk menjaga struktur kalimat per kata rahasia
-            const wordsInSecret = secretMessage.trim().split(/\s+/).filter(Boolean);
-            if (wordsInSecret.length === 0) return "";
+            // Gabungkan semua huruf alfabet menjadi satu aliran kalimat tanpa pemisah koma
+            const letters = secretMessage.replace(/[^a-zA-Z]/g, '').split('');
+            if (letters.length === 0) return "";
 
-            const rolesCycle = ['S', 'P', 'O', 'K'];
-            const generatedClauses = [];
+            const usedWords = new Set();
+            const words = letters.map((letter, i) => {
+                // Setelah putaran pertama selesai (index >= 16), lompati 'S' (index 0) agar tidak muncul nama orang di tengah kalimat
+                let flowIndex = i < sentenceFlow.length
+                    ? i
+                    : 7 + ((i - 7) % (sentenceFlow.length - 7)); // Mulai lagi dari CONJ ('lalu', 'dan', 'agar', dll.)
 
-            wordsInSecret.forEach(secretWord => {
-                // Ambil hanya huruf alfabet A-Z
-                const letters = secretWord.replace(/[^a-zA-Z]/g, '').split('');
-                if (letters.length === 0) return;
+                const role = sentenceFlow[flowIndex];
+                let word = pickWordForRoleAndChar(role, letter, pos1Based, usedWords);
 
-                const usedWords = new Set();
-                const clauseWords = letters.map((letter, i) => {
-                    const role = rolesCycle[i % rolesCycle.length];
-                    let word = findMatchingWord(role, letter, pos1Based, usedWords);
-                    if (i === 0) {
-                        word = word.charAt(0).toUpperCase() + word.slice(1);
-                    }
-                    return word;
-                });
-
-                generatedClauses.push(clauseWords.join(' '));
+                if (i === 0) {
+                    word = word.charAt(0).toUpperCase() + word.slice(1);
+                }
+                return word;
             });
 
-            // Gabungkan antar klausa dengan koma/titik agar terbaca seperti kalimat utuh
-            if (generatedClauses.length === 1) {
-                return generatedClauses[0] + ".";
-            }
-            return generatedClauses.join(', ') + ".";
+            return words.join(' ') + ".";
         }
 
         function renderAcrosticHighlight(sentence, pos1Based) {
@@ -1233,7 +1264,6 @@
 
             const htmlTokens = tokens.map(tok => {
                 if (/^\s+$/.test(tok)) return tok;
-                // Bersihkan tanda baca di tepi kata untuk mencari huruf
                 const cleanMatch = tok.match(/^([^a-zA-Z]*)([a-zA-Z]+)([^a-zA-Z]*)$/);
                 if (!cleanMatch) return tok;
 
@@ -1274,7 +1304,6 @@
         document.getElementById('btnAcrosticGenerate').addEventListener('click', runAcrosticGenerator);
         document.getElementById('btnAcrosticRegenerate').addEventListener('click', runAcrosticGenerator);
 
-        // Update pratinjau sorotan jika user mengedit manual kalimat akrostik atau mengubah pola
         document.getElementById('acrosticOutput').addEventListener('input', function() {
             const pattern = parseInt(document.getElementById('acrosticPattern').value) || 1;
             renderAcrosticHighlight(this.value, pattern);
@@ -1286,7 +1315,7 @@
             }
         });
 
-        // Ekstrak Pesan dari Kalimat Akrostik
+        // Ekstrak Pesan dari Kalimat Akrostik (satu aliran tanpa koma)
         document.getElementById('btnAcrosticDecode').addEventListener('click', function() {
             const text = document.getElementById('acrosticInputDecode').value.trim();
             const pattern = parseInt(document.getElementById('acrosticDecodePattern').value) || 1;
@@ -1299,21 +1328,16 @@
             }
 
             const idx = pattern - 1;
-            // Pisahkan per klausa (koma/titik) agar spasi antar kata rahasia ikut terbaca jika ada
-            const clauses = text.split(/[.,;!?]+/).map(c => c.trim()).filter(Boolean);
-            const decodedWords = clauses.map(clause => {
-                const words = clause.split(/\s+/);
-                let chars = "";
-                words.forEach(w => {
-                    const clean = w.replace(/[^a-zA-Z]/g, '');
-                    if (clean.length > idx) {
-                        chars += clean[idx].toUpperCase();
-                    }
-                });
-                return chars;
-            }).filter(Boolean);
+            const words = text.split(/\s+/);
+            let finalMessage = "";
 
-            const finalMessage = decodedWords.join(' ');
+            words.forEach(w => {
+                const clean = w.replace(/[^a-zA-Z]/g, '');
+                if (clean.length > idx) {
+                    finalMessage += clean[idx].toUpperCase();
+                }
+            });
+
             if (!finalMessage) {
                 resBox.innerHTML = `<span style="color:#f87171;">Tidak ada kata yang cukup panjang untuk pola huruf ke-${pattern}.</span>`;
             } else {
@@ -1404,7 +1428,6 @@
             }
         });
 
-        // Navigasi Metode & Sub-Tab Stegotext
         function syncStegoUI() {
             const isAcrostic = currentStegoMethod === 'acrostic';
             document.getElementById('acrosticContainer').style.display = isAcrostic ? 'flex' : 'none';
