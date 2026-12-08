@@ -8,9 +8,9 @@
         :root {
             --bg-primary: #0f172a;
             --bg-overlay: rgba(15, 23, 42, 0.78);
-            --card-bg: rgba(30, 41, 59, 0.75);
-            --card-border: rgba(148, 163, 184, 0.2);
-            --input-bg: rgba(15, 23, 42, 0.65);
+            --card-bg: rgba(30, 41, 59, 0.78);
+            --card-border: rgba(148, 163, 184, 0.22);
+            --input-bg: rgba(15, 23, 42, 0.68);
             --text-main: #f8fafc;
             --text-muted: #94a3b8;
             --accent: #38bdf8;
@@ -92,13 +92,13 @@
         .header p {
             color: var(--text-muted);
             font-size: 0.95rem;
-            max-width: 600px;
+            max-width: 620px;
         }
 
         /* Main Glass Card */
         .main-card {
             width: 100%;
-            max-width: 1020px;
+            max-width: 1040px;
             background: var(--card-bg);
             border: 1px solid var(--card-border);
             border-radius: 20px;
@@ -111,7 +111,7 @@
         /* Top Category Tabs */
         .category-nav {
             display: flex;
-            background: rgba(15, 23, 42, 0.6);
+            background: rgba(15, 23, 42, 0.65);
             border-bottom: 1px solid var(--card-border);
             padding: 8px;
             gap: 8px;
@@ -145,7 +145,7 @@
         /* Workspace Split Grid */
         .workspace {
             display: grid;
-            grid-template-columns: 1fr 1.45fr;
+            grid-template-columns: 1fr 1.5fr;
             gap: 32px;
             padding: 32px;
         }
@@ -187,13 +187,13 @@
 
         .info-tip {
             margin-top: auto;
-            background: rgba(15, 23, 42, 0.5);
+            background: rgba(15, 23, 42, 0.55);
             border-left: 3px solid var(--accent);
             padding: 12px 14px;
             border-radius: 0 8px 8px 0;
             font-size: 0.82rem;
             color: var(--text-muted);
-            line-height: 1.5;
+            line-height: 1.55;
         }
 
         /* Right Interactive Panel */
@@ -208,6 +208,12 @@
             flex-direction: column;
             gap: 6px;
             width: 100%;
+        }
+
+        .row-2col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
         }
 
         label {
@@ -246,7 +252,7 @@
         }
 
         textarea {
-            min-height: 115px;
+            min-height: 110px;
             resize: vertical;
             line-height: 1.5;
         }
@@ -283,6 +289,28 @@
         .sub-tab.active {
             background: rgba(255, 255, 255, 0.14);
             color: #ffffff;
+        }
+
+        /* Highlight box untuk hasil akrostik berpola */
+        .acrostic-highlight-box {
+            display: none;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            padding: 12px 14px;
+            font-family: var(--font-sans);
+            font-size: 0.95rem;
+            line-height: 1.7;
+            color: #cbd5e1;
+        }
+
+        .acrostic-highlight-box .hl-char {
+            color: #38bdf8;
+            font-weight: 800;
+            text-decoration: underline;
+            background: rgba(56, 189, 248, 0.16);
+            padding: 0 2px;
+            border-radius: 3px;
         }
 
         /* Controls Grid for Visible Watermark */
@@ -472,7 +500,7 @@
                 padding-right: 0;
                 padding-bottom: 20px;
             }
-            .controls-grid, .crypto-layer-row {
+            .controls-grid, .crypto-layer-row, .row-2col {
                 grid-template-columns: 1fr;
             }
         }
@@ -557,47 +585,121 @@
                 </div>
 
                 <!-- ========================================== -->
-                <!-- BAGIAN 2: STEGOTEXT (ZERO-WIDTH UNICODE)   -->
+                <!-- BAGIAN 2: STEGOTEXT (AKROSTIK & ZERO-WIDTH)-->
                 <!-- ========================================== -->
                 <div id="sectionStego" style="display: none; flex-direction: column; gap: 14px;">
+                    <!-- Pilihan Metode Stegotext -->
+                    <div class="form-group">
+                        <label for="stegoMethodSelect">Pilih Metode Stegotext</label>
+                        <select id="stegoMethodSelect">
+                            <option value="acrostic">1. Akrostik / Null Cipher (Pola Huruf ke-N dalam Kalimat)</option>
+                            <option value="zerowidth">2. Zero-Width Unicode (Karakter Tak Kasat Mata)</option>
+                        </select>
+                    </div>
+
+                    <!-- Sub-tab Sisip vs Baca -->
                     <div class="sub-tabs">
-                        <button type="button" class="sub-tab active" id="stegoTabEmbed">1. Sisipkan Pesan ke Teks</button>
-                        <button type="button" class="sub-tab" id="stegoTabExtract">2. Baca Pesan Tersembunyi</button>
+                        <button type="button" class="sub-tab active" id="stegoTabEmbed">A. Sisipkan Pesan</button>
+                        <button type="button" class="sub-tab" id="stegoTabExtract">B. Baca Pesan Tersembunyi</button>
                     </div>
 
-                    <!-- Mode Sisipkan Stegotext -->
-                    <div id="stegoEmbedPanel" style="display: flex; flex-direction: column; gap: 12px;">
-                        <div class="form-group">
-                            <label for="stegoCover">Teks Sampul (Kalimat Biasa yang Terlihat)</label>
-                            <textarea id="stegoCover" style="min-height: 80px;" placeholder="Contoh: Halo, jangan lupa rapat besok jam 9 pagi ya."></textarea>
+                    <!-- ====================================== -->
+                    <!-- PANEL STEGOTEXT A: AKROSTIK BERPOLA    -->
+                    <!-- ====================================== -->
+                    <div id="acrosticContainer" style="display: flex; flex-direction: column; gap: 12px;">
+                        <!-- Mode Sisipkan Akrostik -->
+                        <div id="acrosticEmbedPanel" style="display: flex; flex-direction: column; gap: 12px;">
+                            <div class="row-2col">
+                                <div class="form-group">
+                                    <label for="acrosticSecret">Pesan Rahasia (Kata / Kalimat)</label>
+                                    <input type="text" id="acrosticSecret" placeholder="Contoh: AMAN atau SIAP">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="acrosticPattern">Pola Posisi Huruf di Tiap Kata</label>
+                                    <select id="acrosticPattern">
+                                        <option value="1">Huruf ke-1 (Awal Kata)</option>
+                                        <option value="2">Huruf ke-2</option>
+                                        <option value="3">Huruf ke-3</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="btn-row">
+                                <button class="btn btn-primary" id="btnAcrosticGenerate">BUAT KALIMAT NYAMBUNG</button>
+                                <button class="btn btn-secondary" id="btnAcrosticRegenerate" title="Acak variasi kalimat lain">↻ Variasi Lain</button>
+                                <button class="btn btn-success" onclick="copyFromElement('acrosticOutput')">Salin Kalimat</button>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="acrosticOutput">Hasil Kalimat Stegotext (Dapat Diedit Manual)</label>
+                                <textarea id="acrosticOutput" style="min-height: 85px;" placeholder="Kalimat nyambung yang mengandung pola pesan rahasia akan muncul di sini..."></textarea>
+                            </div>
+
+                            <!-- Pratinjau Sorotan Huruf Pola -->
+                            <div id="acrosticPreviewBox" class="acrostic-highlight-box"></div>
                         </div>
 
-                        <div class="form-group">
-                            <label for="stegoSecret">Pesan Rahasia (Akan Disembunyikan)</label>
-                            <input type="text" id="stegoSecret" placeholder="Contoh: Kode brankas 4829">
-                        </div>
+                        <!-- Mode Baca Akrostik -->
+                        <div id="acrosticExtractPanel" style="display: none; flex-direction: column; gap: 12px;">
+                            <div class="form-group">
+                                <label for="acrosticDecodePattern">Pola Posisi Huruf yang Digunakan</label>
+                                <select id="acrosticDecodePattern">
+                                    <option value="1">Ambil Huruf ke-1 dari Tiap Kata</option>
+                                    <option value="2">Ambil Huruf ke-2 dari Tiap Kata</option>
+                                    <option value="3">Ambil Huruf ke-3 dari Tiap Kata</option>
+                                </select>
+                            </div>
 
-                        <div class="btn-row">
-                            <button class="btn btn-primary" id="btnStegoEncode">SISIPKAN STEGOTEXT</button>
-                            <button class="btn btn-success" onclick="copyFromElement('stegoOutput')">Salin Teks Hasil</button>
-                        </div>
+                            <div class="form-group">
+                                <label for="acrosticInputDecode">Masukkan Kalimat Stegotext</label>
+                                <textarea id="acrosticInputDecode" style="min-height: 100px;" placeholder="Tempel atau ketik kalimat yang mengandung pesan rahasia..."></textarea>
+                            </div>
 
-                        <div class="form-group">
-                            <label for="stegoOutput">Hasil Stegotext (Tampak Biasa, Berisi Pesan Rahasia)</label>
-                            <textarea id="stegoOutput" style="min-height: 80px;" placeholder="Hasil stegotext muncul di sini..." readonly></textarea>
+                            <button class="btn btn-primary" id="btnAcrosticDecode">EKSTRAK PESAN DARI KALIMAT</button>
+
+                            <div id="acrosticDecodedResult" class="result-card"></div>
                         </div>
                     </div>
 
-                    <!-- Mode Baca Stegotext -->
-                    <div id="stegoExtractPanel" style="display: none; flex-direction: column; gap: 12px;">
-                        <div class="form-group">
-                            <label for="stegoInputDecode">Tempel (Paste) Teks yang Dicurigai Mengandung Stegotext</label>
-                            <textarea id="stegoInputDecode" style="min-height: 110px;" placeholder="Tempel teks di sini lalu klik Baca Pesan..."></textarea>
+                    <!-- ====================================== -->
+                    <!-- PANEL STEGOTEXT B: ZERO-WIDTH UNICODE  -->
+                    <!-- ====================================== -->
+                    <div id="zerowidthContainer" style="display: none; flex-direction: column; gap: 12px;">
+                        <!-- Mode Sisipkan Zero-Width -->
+                        <div id="zwEmbedPanel" style="display: flex; flex-direction: column; gap: 12px;">
+                            <div class="form-group">
+                                <label for="stegoCover">Teks Sampul (Kalimat Biasa yang Terlihat)</label>
+                                <textarea id="stegoCover" style="min-height: 80px;" placeholder="Contoh: Halo, jangan lupa rapat besok jam 9 pagi ya."></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="stegoSecret">Pesan Rahasia (Akan Disembunyikan)</label>
+                                <input type="text" id="stegoSecret" placeholder="Contoh: Kode brankas 4829">
+                            </div>
+
+                            <div class="btn-row">
+                                <button class="btn btn-primary" id="btnStegoEncode">SISIPKAN STEGOTEXT</button>
+                                <button class="btn btn-success" onclick="copyFromElement('stegoOutput')">Salin Teks Hasil</button>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="stegoOutput">Hasil Stegotext (Tampak Biasa, Berisi Pesan Rahasia)</label>
+                                <textarea id="stegoOutput" style="min-height: 80px;" placeholder="Hasil stegotext muncul di sini..." readonly></textarea>
+                            </div>
                         </div>
 
-                        <button class="btn btn-primary" id="btnStegoDecode">BACA PESAN TERSEMBUNYI</button>
+                        <!-- Mode Baca Zero-Width -->
+                        <div id="zwExtractPanel" style="display: none; flex-direction: column; gap: 12px;">
+                            <div class="form-group">
+                                <label for="stegoInputDecode">Tempel (Paste) Teks yang Dicurigai Mengandung Stegotext</label>
+                                <textarea id="stegoInputDecode" style="min-height: 110px;" placeholder="Tempel teks di sini lalu klik Baca Pesan..."></textarea>
+                            </div>
 
-                        <div id="stegoDecodedResult" class="result-card"></div>
+                            <button class="btn btn-primary" id="btnStegoDecode">BACA PESAN TERSEMBUNYI</button>
+
+                            <div id="stegoDecodedResult" class="result-card"></div>
+                        </div>
                     </div>
                 </div>
 
@@ -708,6 +810,8 @@
         // ==========================================
         let currentCategory = 'crypto';
         let isEncryptMode = true;
+        let currentStegoMethod = 'acrostic'; // 'acrostic' | 'zerowidth'
+        let isStegoEmbedMode = true;
         let currentWmType = 'visible'; // 'visible' | 'invisible'
         let isWmInvisEmbed = true;
         let loadedImage = null;
@@ -744,10 +848,16 @@
                 desc: "Menggunakan kata kunci berupa teks untuk menentukan besar pergeseran tiap huruf secara bergantian, sehingga huruf yang sama dapat berubah menjadi huruf berbeda.",
                 tip: "<strong>Tips:</strong> Jauh lebih kuat daripada Sandi Caesar karena tahan terhadap analisis frekuensi sederhana."
             },
-            stego: {
+            stego_acrostic: {
                 badge: "Steganografi Teks",
-                title: "Stegotext (Zero-Width Unicode)",
-                desc: "Menyembunyikan pesan rahasia di dalam kalimat biasa menggunakan karakter Unicode tak kasat mata (Zero-Width Space & Non-Joiner). Orang lain hanya melihat kalimat normal.",
+                title: "Stegotext Akrostik (Pola Huruf ke-N)",
+                desc: "Menyembunyikan pesan rahasia di dalam kalimat wajar dan nyambung berdasarkan posisi huruf tertentu (huruf ke-1, ke-2, atau ke-3) dari setiap kata.",
+                tip: "<strong>Cara Kerja:</strong> Misal pesan <b>AMAN</b> dengan pola Huruf ke-1 menghasilkan: <i>\"<b>A</b>ku <b>m</b>elihat <b>a</b>nak <b>n</b>elayan.\"</i> Anda juga bisa mengedit kata secara manual sambil melihat pratinjau sorotan hurufnya."
+            },
+            stego_zerowidth: {
+                badge: "Steganografi Teks",
+                title: "Stegotext Zero-Width Unicode",
+                desc: "Menyisipkan pesan rahasia di dalam kalimat biasa menggunakan karakter Unicode tak kasat mata (Zero-Width Space & Non-Joiner). Secara visual kalimat tampak tidak berubah sama sekali.",
                 tip: "<strong>Penting:</strong> Salin hasil stegotext menggunakan tombol <b>Salin Teks Hasil</b> agar karakter tak terlihat ikut terbawa."
             },
             wm_visible: {
@@ -807,7 +917,7 @@
                 if (currentCategory === 'crypto') {
                     updateInfoPanel(document.getElementById('algoSelect').value);
                 } else if (currentCategory === 'stego') {
-                    updateInfoPanel('stego');
+                    updateInfoPanel(currentStegoMethod === 'acrostic' ? 'stego_acrostic' : 'stego_zerowidth');
                 } else {
                     updateInfoPanel(currentWmType === 'visible' ? 'wm_visible' : 'wm_invisible');
                 }
@@ -992,12 +1102,235 @@
         });
 
         // ==========================================
-        // 2. LOGIKA STEGOTEXT (ZERO-WIDTH UNICODE)
+        // 2A. STEGOTEXT AKROSTIK (KALIMAT NYAMBUNG S-P-O-K)
         // ==========================================
-        const ZW_ZERO = '\u200B'; // Zero-Width Space (Bit 0)
-        const ZW_ONE  = '\u200C'; // Zero-Width Non-Joiner (Bit 1)
-        const ZW_START = '\u200D'; // Penanda Awal
-        const ZW_END   = '\uFEFF'; // Penanda Akhir
+        // Kamus kata Bahasa Indonesia dikelompokkan berdasarkan Peran Sintaksis (S, P, O, K)
+        // agar setiap rangkaian 4 kata membentuk kalimat SPOK yang logis & alami.
+        const lexicon = {
+            S: [ // Subjek (Pelaku)
+                "aku", "anda", "ayah", "adik", "anak", "budi", "bapak", "bibi", "bayu",
+                "cici", "citra", "dia", "dani", "dina", "dokter", "eko", "erna", "fajar",
+                "fitri", "farhan", "guru", "galih", "gita", "hendra", "hani", "hasan",
+                "ibu", "indah", "irfan", "joko", "julia", "kami", "kita", "kakak", "kakek",
+                "kawan", "linda", "lukman", "lia", "mereka", "maya", "murid", "nenek",
+                "nina", "novi", "omar", "olga", "paman", "putri", "putra", "petani",
+                "polisi", "queena", "rani", "reza", "rina", "rudi", "saya", "siti",
+                "siswa", "teman", "tari", "tono", "udin", "umar", "vina", "veronika",
+                "wawan", "wati", "warga", "xavier", "yudi", "yuni", "zaki", "zahra"
+            ],
+            P: [ // Predikat (Kata Kerja Transitif/Aktif)
+                "ambil", "antar", "amati", "atur", "bawa", "baca", "beli", "buat", "buka",
+                "cari", "catat", "cuci", "coba", "dorong", "dukung", "dengar", "edit",
+                "eja", "foto", "fokus", "ganti", "gambar", "gunakan", "hapus", "hitung",
+                "antar", "ingat", "isi", "ikut", "jaga", "jual", "jemput", "kirim",
+                "ketik", "kunjungi", "lihat", "lapor", "latih", "lukis", "makan", "minum",
+                "masak", "membawa", "membeli", "melihat", "menulis", "mencari", "menjaga",
+                "mengirim", "menunggu", "membuat", "membaca", "menyiapkan", "menonton",
+                "naik", "nonton", "olah", "operasi", "pakai", "pantau", "periksa", "pilih",
+                "pesan", "rawat", "rapikan", "rekam", "simpan", "siapkan", "susun", "salin",
+                "tulis", "terima", "tunggu", "tutup", "ubah", "urus", "uji", "verifikasi",
+                "validasi", "wisuda", "wawancara", "x-ray", "yakinkan", "ziarah"
+            ],
+            O: [ // Objek (Kata Benda)
+                "air", "apel", "arsip", "alat", "buku", "barang", "berita", "berkas",
+                "bunga", "catatan", "cangkir", "data", "dokumen", "dompet", "energi",
+                "email", "foto", "file", "formulir", "gambar", "gelas", "gitar", "hadiah",
+                "halaman", "hp", "informasi", "ikan", "iklan", "jadwal", "jurnal", "jaket",
+                "kertas", "kopi", "kunci", "kursi", "kamera", "komputer", "laporan",
+                "lampu", "lukisan", "makanan", "meja", "mobil", "materi", "minuman",
+                "nasi", "naskah", "nomor", "obat", "objek", "paket", "pesan", "peta",
+                "pintu", "pakaian", "produk", "quran", "roti", "rencana", "ruangan",
+                "surat", "sepatu", "soal", "sepeda", "tas", "tiket", "tugas", "teks",
+                "uang", "undangan", "ujian", "video", "variasi", "warta", "wajah", "warna",
+                "xilofon", "yoghurt", "zakat"
+            ],
+            K: [ // Keterangan (Waktu / Tempat / Cara)
+                "awal", "aman", "aktif", "baru", "besok", "baik", "cepat", "cermat",
+                "dekat", "dini", "dahulu", "efisien", "enak", "fokus", "fisik", "gratis",
+                "giat", "hemat", "harian", "indah", "intens", "jauh", "jelas", "kini",
+                "kemarin", "kantor", "kelas", "lama", "lancar", "langsung", "luar",
+                "malam", "mandiri", "mudah", "nanti", "nyaman", "normal", "otomatis",
+                "online", "pagi", "petang", "pelan", "pasti", "rumah", "rapi", "rutin",
+                "ramai", "siang", "sore", "segera", "sekolah", "sendiri", "serius",
+                "tadi", "tepat", "tenang", "toko", "utama", "umum", "utuh", "valid",
+                "virtual", "wajar", "waktu", "wilayah", "xtra", "yakin", "zaman"
+            ]
+        };
+
+        // Helper mencari kata dalam kategori peran (S, P, O, K) yang huruf ke-pos (1-based) == targetChar
+        function findMatchingWord(role, targetChar, pos1Based, usedWords) {
+            const ch = targetChar.toLowerCase();
+            const idx = pos1Based - 1;
+            const pool = lexicon[role] || [];
+
+            // Filter kata di role yang sesuai
+            let matches = pool.filter(w => w.length > idx && w[idx] === ch);
+
+            // Jika di role utama kosong, cari di seluruh kamus agar tidak pernah gagal
+            if (matches.length === 0) {
+                const allWords = [...lexicon.S, ...lexicon.P, ...lexicon.O, ...lexicon.K];
+                matches = allWords.filter(w => w.length > idx && w[idx] === ch);
+            }
+
+            if (matches.length > 0) {
+                // Utamakan kata yang belum dipakai di kalimat yang sama
+                const fresh = matches.filter(w => !usedWords.has(w));
+                const candidates = fresh.length > 0 ? fresh : matches;
+                const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+                usedWords.add(chosen);
+                return chosen;
+            }
+
+            // Fallback dinamis jika huruf sangat jarang (misal posisi ke-3 huruf 'q'/'x'/'z')
+            if (pos1Based === 1) return ch + "aya";
+            if (pos1Based === 2) return "a" + ch + "a";
+            return "ba" + ch + "a";
+        }
+
+        function generateConnectedAcrostic(secretMessage, pos1Based) {
+            // Pisahkan berdasarkan spasi untuk menjaga struktur kalimat per kata rahasia
+            const wordsInSecret = secretMessage.trim().split(/\s+/).filter(Boolean);
+            if (wordsInSecret.length === 0) return "";
+
+            const rolesCycle = ['S', 'P', 'O', 'K'];
+            const generatedClauses = [];
+
+            wordsInSecret.forEach(secretWord => {
+                // Ambil hanya huruf alfabet A-Z
+                const letters = secretWord.replace(/[^a-zA-Z]/g, '').split('');
+                if (letters.length === 0) return;
+
+                const usedWords = new Set();
+                const clauseWords = letters.map((letter, i) => {
+                    const role = rolesCycle[i % rolesCycle.length];
+                    let word = findMatchingWord(role, letter, pos1Based, usedWords);
+                    if (i === 0) {
+                        word = word.charAt(0).toUpperCase() + word.slice(1);
+                    }
+                    return word;
+                });
+
+                generatedClauses.push(clauseWords.join(' '));
+            });
+
+            // Gabungkan antar klausa dengan koma/titik agar terbaca seperti kalimat utuh
+            if (generatedClauses.length === 1) {
+                return generatedClauses[0] + ".";
+            }
+            return generatedClauses.join(', ') + ".";
+        }
+
+        function renderAcrosticHighlight(sentence, pos1Based) {
+            const box = document.getElementById('acrosticPreviewBox');
+            if (!sentence.trim()) {
+                box.style.display = 'none';
+                return;
+            }
+
+            const tokens = sentence.split(/(\s+)/);
+            const idx = pos1Based - 1;
+            let extracted = "";
+
+            const htmlTokens = tokens.map(tok => {
+                if (/^\s+$/.test(tok)) return tok;
+                // Bersihkan tanda baca di tepi kata untuk mencari huruf
+                const cleanMatch = tok.match(/^([^a-zA-Z]*)([a-zA-Z]+)([^a-zA-Z]*)$/);
+                if (!cleanMatch) return tok;
+
+                const [, prefix, coreWord, suffix] = cleanMatch;
+                if (coreWord.length > idx) {
+                    const targetChar = coreWord[idx];
+                    extracted += targetChar.toUpperCase();
+                    const highlighted =
+                        coreWord.slice(0, idx) +
+                        `<span class="hl-char">${targetChar}</span>` +
+                        coreWord.slice(idx + 1);
+                    return prefix + highlighted + suffix;
+                }
+                return tok;
+            });
+
+            box.style.display = 'block';
+            box.innerHTML = `
+                <div style="font-size:0.78rem; color:#94a3b8; margin-bottom:4px;">
+                    PRATINJAU POLA (HURUF KE-${pos1Based}): <strong style="color:#34d399;">${extracted || '-'}</strong>
+                </div>
+                <div>${htmlTokens.join('')}</div>
+            `;
+        }
+
+        function runAcrosticGenerator() {
+            const secret = document.getElementById('acrosticSecret').value;
+            const pattern = parseInt(document.getElementById('acrosticPattern').value) || 1;
+            if (!secret.trim()) {
+                showToast("Masukkan pesan rahasia terlebih dahulu!");
+                return;
+            }
+            const sentence = generateConnectedAcrostic(secret, pattern);
+            document.getElementById('acrosticOutput').value = sentence;
+            renderAcrosticHighlight(sentence, pattern);
+        }
+
+        document.getElementById('btnAcrosticGenerate').addEventListener('click', runAcrosticGenerator);
+        document.getElementById('btnAcrosticRegenerate').addEventListener('click', runAcrosticGenerator);
+
+        // Update pratinjau sorotan jika user mengedit manual kalimat akrostik atau mengubah pola
+        document.getElementById('acrosticOutput').addEventListener('input', function() {
+            const pattern = parseInt(document.getElementById('acrosticPattern').value) || 1;
+            renderAcrosticHighlight(this.value, pattern);
+        });
+
+        document.getElementById('acrosticPattern').addEventListener('change', function() {
+            if (document.getElementById('acrosticSecret').value.trim()) {
+                runAcrosticGenerator();
+            }
+        });
+
+        // Ekstrak Pesan dari Kalimat Akrostik
+        document.getElementById('btnAcrosticDecode').addEventListener('click', function() {
+            const text = document.getElementById('acrosticInputDecode').value.trim();
+            const pattern = parseInt(document.getElementById('acrosticDecodePattern').value) || 1;
+            const resBox = document.getElementById('acrosticDecodedResult');
+            resBox.style.display = 'block';
+
+            if (!text) {
+                resBox.innerHTML = `<span style="color:#f87171;">Masukkan kalimat terlebih dahulu.</span>`;
+                return;
+            }
+
+            const idx = pattern - 1;
+            // Pisahkan per klausa (koma/titik) agar spasi antar kata rahasia ikut terbaca jika ada
+            const clauses = text.split(/[.,;!?]+/).map(c => c.trim()).filter(Boolean);
+            const decodedWords = clauses.map(clause => {
+                const words = clause.split(/\s+/);
+                let chars = "";
+                words.forEach(w => {
+                    const clean = w.replace(/[^a-zA-Z]/g, '');
+                    if (clean.length > idx) {
+                        chars += clean[idx].toUpperCase();
+                    }
+                });
+                return chars;
+            }).filter(Boolean);
+
+            const finalMessage = decodedWords.join(' ');
+            if (!finalMessage) {
+                resBox.innerHTML = `<span style="color:#f87171;">Tidak ada kata yang cukup panjang untuk pola huruf ke-${pattern}.</span>`;
+            } else {
+                resBox.innerHTML = `
+                    <span style="color:#38bdf8; font-size:0.8rem;">PESAN TERSEMBUNYI (POLA HURUF KE-${pattern}):</span><br>
+                    <strong style="color:#34d399; font-size:1.1rem; letter-spacing:1px;">${finalMessage}</strong>
+                `;
+            }
+        });
+
+        // ==========================================
+        // 2B. STEGOTEXT ZERO-WIDTH UNICODE
+        // ==========================================
+        const ZW_ZERO = '\u200B';
+        const ZW_ONE  = '\u200C';
+        const ZW_START = '\u200D';
+        const ZW_END   = '\uFEFF';
 
         function encodeStegoText(cover, secret) {
             const encoder = new TextEncoder();
@@ -1011,7 +1344,6 @@
             }
             zwPayload += ZW_END;
 
-            // Sisipkan setelah karakter pertama dari cover text
             if (cover.length > 1) {
                 return cover.slice(0, 1) + zwPayload + cover.slice(1);
             }
@@ -1043,20 +1375,6 @@
             return decoder.decode(byteArr);
         }
 
-        document.getElementById('stegoTabEmbed').addEventListener('click', function() {
-            this.classList.add('active');
-            document.getElementById('stegoTabExtract').classList.remove('active');
-            document.getElementById('stegoEmbedPanel').style.display = 'flex';
-            document.getElementById('stegoExtractPanel').style.display = 'none';
-        });
-
-        document.getElementById('stegoTabExtract').addEventListener('click', function() {
-            this.classList.add('active');
-            document.getElementById('stegoTabEmbed').classList.remove('active');
-            document.getElementById('stegoEmbedPanel').style.display = 'none';
-            document.getElementById('stegoExtractPanel').style.display = 'flex';
-        });
-
         document.getElementById('btnStegoEncode').addEventListener('click', function() {
             const cover = document.getElementById('stegoCover').value;
             const secret = document.getElementById('stegoSecret').value;
@@ -1065,7 +1383,7 @@
                 return;
             }
             document.getElementById('stegoOutput').value = encodeStegoText(cover, secret);
-            showToast("Stegotext berhasil dibuat!");
+            showToast("Stegotext Zero-Width berhasil dibuat!");
         });
 
         document.getElementById('btnStegoDecode').addEventListener('click', function() {
@@ -1080,16 +1398,50 @@
 
             const secret = decodeStegoText(input);
             if (secret === null) {
-                resBox.innerHTML = `<span style="color:#f87171;"><strong>Tidak Ditemukan:</strong> Tidak ada pesan stegotext tersembunyi di dalam teks ini.</span>`;
+                resBox.innerHTML = `<span style="color:#f87171;"><strong>Tidak Ditemukan:</strong> Tidak ada karakter Zero-Width tersembunyi di dalam teks ini.</span>`;
             } else {
                 resBox.innerHTML = `<span style="color:#38bdf8; font-size:0.8rem;">PESAN RAHASIA DITEMUKAN:</span><br><strong style="color:#34d399; font-size:1.05rem;">${secret}</strong>`;
             }
         });
 
+        // Navigasi Metode & Sub-Tab Stegotext
+        function syncStegoUI() {
+            const isAcrostic = currentStegoMethod === 'acrostic';
+            document.getElementById('acrosticContainer').style.display = isAcrostic ? 'flex' : 'none';
+            document.getElementById('zerowidthContainer').style.display = isAcrostic ? 'none' : 'flex';
+
+            if (isAcrostic) {
+                document.getElementById('acrosticEmbedPanel').style.display = isStegoEmbedMode ? 'flex' : 'none';
+                document.getElementById('acrosticExtractPanel').style.display = isStegoEmbedMode ? 'none' : 'flex';
+            } else {
+                document.getElementById('zwEmbedPanel').style.display = isStegoEmbedMode ? 'flex' : 'none';
+                document.getElementById('zwExtractPanel').style.display = isStegoEmbedMode ? 'none' : 'flex';
+            }
+        }
+
+        document.getElementById('stegoMethodSelect').addEventListener('change', function() {
+            currentStegoMethod = this.value;
+            updateInfoPanel(currentStegoMethod === 'acrostic' ? 'stego_acrostic' : 'stego_zerowidth');
+            syncStegoUI();
+        });
+
+        document.getElementById('stegoTabEmbed').addEventListener('click', function() {
+            isStegoEmbedMode = true;
+            this.classList.add('active');
+            document.getElementById('stegoTabExtract').classList.remove('active');
+            syncStegoUI();
+        });
+
+        document.getElementById('stegoTabExtract').addEventListener('click', function() {
+            isStegoEmbedMode = false;
+            this.classList.add('active');
+            document.getElementById('stegoTabEmbed').classList.remove('active');
+            syncStegoUI();
+        });
+
         // ==========================================
         // 3. LOGIKA WATERMARKING GAMBAR
         // ==========================================
-        // Update label slider secara real-time
         ['wmSize', 'wmOpacity', 'wmAngle'].forEach(id => {
             document.getElementById(id).addEventListener('input', function() {
                 if (id === 'wmSize') document.getElementById('valSize').innerText = this.value;
@@ -1109,7 +1461,6 @@
             });
         });
 
-        // Tampilkan input kunci jika enkripsi berlapis dipilih
         document.getElementById('wmCryptoAlgo').addEventListener('change', function() {
             const val = this.value;
             const keyInput = document.getElementById('wmCryptoKey');
@@ -1121,7 +1472,6 @@
             }
         });
 
-        // Switch Visible vs Invisible
         document.getElementById('wmModeVisible').addEventListener('click', function() {
             currentWmType = 'visible';
             this.classList.add('active');
@@ -1149,7 +1499,6 @@
             document.getElementById('wmInvisEmbedTab').click();
         });
 
-        // Sub-tab Invisible: Sisipkan vs Baca
         document.getElementById('wmInvisEmbedTab').addEventListener('click', function() {
             isWmInvisEmbed = true;
             this.classList.add('active');
@@ -1172,7 +1521,6 @@
             document.getElementById('wmExtractedResult').style.display = 'none';
         });
 
-        // Load Gambar
         document.getElementById('imageInput').addEventListener('change', function(e) {
             const file = e.target.files[0];
             if (!file) return;
@@ -1213,7 +1561,6 @@
             return `rgba(${r}, ${g}, ${b}, ${alpha})`;
         }
 
-        // Terapkan Visible Watermark Kustom
         function applyVisibleWatermark() {
             if (!loadedImage) {
                 showToast("Pilih gambar terlebih dahulu!");
@@ -1277,7 +1624,6 @@
             badge.innerText = "Watermark Visible diterapkan! Siap di-download.";
         }
 
-        // Sisipkan Invisible Watermark (dengan Enkripsi Berlapis)
         function applyInvisibleWatermark() {
             if (!loadedImage) {
                 showToast("Pilih gambar terlebih dahulu!");
@@ -1349,7 +1695,6 @@
                 : `Watermark Invisible berhasil disisipkan! Download PNG.`;
         }
 
-        // Baca Invisible Watermark (dengan Dekripsi Berlapis)
         function readInvisibleWatermark() {
             if (!loadedImage) {
                 showToast("Unggah gambar PNG yang mengandung watermark!");
